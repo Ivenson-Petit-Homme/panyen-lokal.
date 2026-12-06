@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Lock } from 'lucide-react';
 import { PageRoute, Product, CartItem, DeliveryRegion, UserAccount, Order } from './types';
 import { PRODUCTS_DATA, getLocalizedProduct } from './data/productsData';
 import { useLanguage, Language } from './context/LanguageContext';
@@ -519,6 +520,48 @@ export default function App() {
             {activeAdminTab === 'messages' && <AdminMessages currentUser={currentUser} />}
             {activeAdminTab === 'users' && <AdminUsers currentUser={currentUser} />}
           </AdminLayout>
+        )}
+
+        {currentRoute === 'admin' && currentUser?.role !== 'admin' && (
+          <div className="min-h-[65vh] bg-[#FDFBF7] flex items-center justify-center px-4 py-16">
+            <div className="max-w-md w-full bg-white rounded-3xl border border-stone-200 shadow-sm p-8 text-center space-y-5">
+              <div className="w-14 h-14 rounded-2xl bg-[#2A4833] text-white flex items-center justify-center mx-auto">
+                <Lock className="w-7 h-7" />
+              </div>
+              <div className="space-y-2">
+                <h1 className="text-2xl font-serif font-bold text-[#1F2937]">
+                  {isEn ? 'Admin Portal — PANYEN LOKAL' : 'Portail Admin — PANYEN LOKAL'}
+                </h1>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  {isEn
+                    ? 'Sign in with your administrator account to access orders, products, B2B quotes, and contact messages.'
+                    : 'Connectez-vous avec votre compte administrateur pour accéder aux commandes, produits, devis B2B et messages de contact.'}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleOpenAuthModal(
+                      isEn
+                        ? 'Sign in with your administrator credentials.'
+                        : 'Connectez-vous avec vos identifiants administrateur.'
+                    )
+                  }
+                  className="flex-1 py-3 px-5 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs cursor-pointer transition-colors"
+                >
+                  {isEn ? 'Sign in as Admin' : 'Connexion Admin'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('home')}
+                  className="py-3 px-5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 font-bold text-xs cursor-pointer transition-colors"
+                >
+                  {isEn ? 'Back to Home' : 'Retour à l\'accueil'}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </main>
 

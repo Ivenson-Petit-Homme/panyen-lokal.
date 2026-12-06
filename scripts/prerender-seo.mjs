@@ -42,6 +42,18 @@ const routes = [
     title: 'Contact & Bureaux Haïti / USA – Panyen Lokal',
     description:
       'Contactez Panyen Lokal à Caracol (Village EKAM, Haïti), Morne-à-Casse (Fort-Liberté) ou Lauderhill, Floride (USA).'
+  },
+  {
+    routePath: '/mon-compte',
+    title: 'Mon Compte Client – Panyen Lokal',
+    description: 'Consultez vos commandes et paramètres de livraison avec Panyen Lokal.',
+    noindex: true
+  },
+  {
+    routePath: '/admin',
+    title: 'Administration – Panyen Lokal',
+    description: 'Portail de gestion interne Panyen Lokal.',
+    noindex: true
   }
 ];
 
@@ -58,12 +70,17 @@ for (const item of routes) {
   const safeTitle = escapeAttr(item.title);
   const safeDesc = escapeAttr(item.description);
   const safeCanonical = escapeAttr(canonicalUrl);
+  const robotsValue = item.noindex ? 'noindex, nofollow' : 'index, follow';
 
   let html = baseHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
   html = html.replace(
     /<meta\s+name=["']description["'][^>]*>/i,
     `<meta name="description" content="${safeDesc}" />`
+  );
+  html = html.replace(
+    /<meta\s+name=["']robots["'][^>]*>/i,
+    `<meta name="robots" content="${robotsValue}" />`
   );
   html = html.replace(
     /<link\s+rel=["']canonical["'][^>]*>/i,
