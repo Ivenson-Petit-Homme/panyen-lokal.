@@ -12,6 +12,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { UserAccount, ProductCategory } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
+import { getCategoryLabel, getLocalizedProduct } from '../../data/productsData';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface AdminProductsProps {
@@ -19,6 +21,8 @@ interface AdminProductsProps {
 }
 
 export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,11 +65,11 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
       if (data.success) {
         setFormData({ ...formData, image: data.url });
       } else {
-        alert(data.message || 'Erreur lors de l\'upload');
+        alert(data.message || (isEn ? 'Upload failed' : 'Erreur lors de l\'upload'));
       }
     } catch (err) {
       console.error(err);
-      alert('Erreur réseau lors de l\'upload');
+      alert(isEn ? 'Network error during upload' : 'Erreur réseau lors de l\'upload');
     } finally {
       setUploading(false);
     }
@@ -120,7 +124,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
         shortDescription: '',
         description: '',
         image: '',
-        origin: 'Haïti',
+        origin: isEn ? 'Haiti' : 'Haïti',
         terroirLocation: '',
         badge: '',
         isFeatured: false,
@@ -133,7 +137,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Voulez-vous vraiment supprimer ce produit ?')) return;
+    if (!window.confirm(isEn ? 'Are you sure you want to delete this product?' : 'Voulez-vous vraiment supprimer ce produit ?')) return;
     try {
       const res = await fetch(`/api/admin/products/${id}`, {
         method: 'DELETE',
@@ -168,26 +172,28 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
     }
   };
 
-  if (loading) return <div className="py-20 text-center font-bold text-stone-400 animate-pulse uppercase tracking-widest">Initialisation du catalogue...</div>;
+  if (loading) return <div className="py-20 text-center font-bold text-stone-400 animate-pulse uppercase tracking-widest">{isEn ? 'Initializing catalog...' : 'Initialisation du catalogue...'}</div>;
 
   return (
     <div className="space-y-6 animate-fadeIn pb-20">
       <div className="flex justify-between items-center bg-white p-4 rounded-3xl border border-stone-200 shadow-xs">
         <div>
-          <h3 className="text-lg font-black text-stone-800 uppercase">Catalogue Produits</h3>
-          <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{products.length} Atik nan baz la</p>
+          <h3 className="text-lg font-black text-stone-800 uppercase">{isEn ? 'Product Catalog' : 'Catalogue Produits'}</h3>
+          <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">{products.length} {isEn ? 'Items in database' : 'Atik nan baz la'}</p>
         </div>
         <button
           onClick={() => handleOpenModal()}
           className="flex items-center gap-2 px-5 py-2.5 bg-[#2A4833] hover:bg-[#1C3022] text-white rounded-xl text-xs font-black shadow-lg cursor-pointer transition-all border border-white/30"
         >
           <Plus className="w-4 h-4" />
-          AJOUTE PWODWI
+          {isEn ? 'ADD PRODUCT' : 'AJOUTE PWODWI'}
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {products.map((product) => (
+        {products.map((product) => {
+          const localized = getLocalizedProduct(product, isEn);
+          return (
           <motion.div
             layout
             key={product.id}
@@ -195,15 +201,15 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
           >
             <div className="h-48 bg-stone-100 relative overflow-hidden">
               <img
-                src={product.image_url || product.image}
-                alt={product.title}
+                src={product.image_url || localized.image || product.image}
+                alt={localized.title}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute top-3 right-3 flex flex-col gap-2">
                 <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase shadow-sm border ${
                   product.in_stock ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-red-500 text-white border-red-400'
                 }`}>
-                  {product.in_stock ? 'DISPONIBLE' : 'RUPTURE'}
+                  {product.in_stock ? (isEn ? 'AVAILABLE' : 'DISPONIBLE') : (isEn ? 'OUT OF STOCK' : 'RUPTURE')}
                 </span>
                 {product.is_featured === 1 && (
                   <span className="bg-[#E59500] text-[#1C3022] px-2.5 py-1 rounded-lg text-[9px] font-black uppercase shadow-sm">Featured</span>
@@ -214,11 +220,11 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
             <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-black text-white bg-[#2A4833] px-2 py-0.5 rounded border border-[#5B9B6E] uppercase tracking-widest">{product.category}</span>
+                  <span className="text-[9px] font-black text-white bg-[#2A4833] px-2 py-0.5 rounded border border-[#5B9B6E] uppercase tracking-widest">{getCategoryLabel(product.category, isEn)}</span>
                 </div>
-                <h4 className="font-black text-stone-900 leading-tight text-lg">{product.title}</h4>
+                <h4 className="font-black text-stone-900 leading-tight text-lg">{localized.title}</h4>
                 <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                  {product.short_description || product.shortDescription}
+                  {localized.shortDescription || product.short_description}
                 </p>
               </div>
 
@@ -227,26 +233,27 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                   <button
                     onClick={() => handleOpenModal(product)}
                     className="p-2.5 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-600 hover:text-white transition-all cursor-pointer shadow-xs"
-                    title="Modifier"
+                    title={isEn ? 'Edit' : 'Modifier'}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(product.id)}
                     className="p-2.5 bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all cursor-pointer shadow-xs"
-                    title="Supprimer"
+                    title={isEn ? 'Delete' : 'Supprimer'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="text-right">
                   <span className="text-[10px] font-bold text-stone-400 block uppercase">ID: {product.id}</span>
-                  <span className="text-[10px] font-black text-[#1C3022]">{product.origin}</span>
+                  <span className="text-[10px] font-black text-[#1C3022]">{localized.origin || product.origin}</span>
                 </div>
               </div>
             </div>
           </motion.div>
-        ))}
+          );
+        })}
       </div>
 
       {/* CREATE/EDIT MODAL */}
@@ -261,7 +268,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
             >
               <div className="p-6 border-b border-stone-100 flex items-center justify-between sticky top-0 bg-white z-10">
                 <h3 className="text-xl font-black text-[#1C3022] uppercase">
-                  {editingProduct ? 'Modifier le Produit' : 'Nouvel Article'}
+                  {editingProduct ? (isEn ? 'Edit Product' : 'Modifier le Produit') : (isEn ? 'New Item' : 'Nouvel Article')}
                 </h3>
                 <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-stone-100 rounded-full cursor-pointer">
                   <X className="w-5 h-5" />
@@ -271,7 +278,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
               <form onSubmit={handleSubmit} className="p-8 space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-stone-500">ID Unique (ex: huile-ricin)</label>
+                    <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Unique ID (e.g. huile-ricin)' : 'ID Unique (ex: huile-ricin)'}</label>
                     <input
                       type="text"
                       required
@@ -292,7 +299,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                     />
                   </div>
                   <div className="sm:col-span-2 space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-stone-500">Nom du Produit</label>
+                    <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Product Name' : 'Nom du Produit'}</label>
                     <input
                       type="text"
                       required
@@ -305,19 +312,19 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-stone-500">Catégorie</label>
+                    <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Category' : 'Catégorie'}</label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({...formData, category: e.target.value as any})}
                       className="w-full p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43]"
                     >
-                      <option value="Huiles & Soins Naturels">Huiles & Soins Naturels</option>
-                      <option value="Boissons & Liqueurs">Boissons & Liqueurs</option>
-                      <option value="Épicerie & Alimentaire">Épicerie & Alimentaire</option>
+                      <option value="Huiles & Soins Naturels">{getCategoryLabel('Huiles & Soins Naturels', isEn)}</option>
+                      <option value="Boissons & Liqueurs">{getCategoryLabel('Boissons & Liqueurs', isEn)}</option>
+                      <option value="Épicerie & Alimentaire">{getCategoryLabel('Épicerie & Alimentaire', isEn)}</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase text-stone-500">Image du Produit</label>
+                    <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Product Image' : 'Image du Produit'}</label>
                     <div className="flex items-center gap-4">
                       {formData.image && (
                         <div className="w-16 h-16 rounded-xl border border-stone-200 overflow-hidden bg-stone-100 shrink-0">
@@ -332,7 +339,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                             ) : (
                               <ImageIcon className="w-4 h-4" />
                             )}
-                            <span className="text-[10px] font-bold uppercase">{uploading ? 'Téléchargement...' : 'Choisir une image'}</span>
+                            <span className="text-[10px] font-bold uppercase">{uploading ? (isEn ? 'Uploading...' : 'Téléchargement...') : (isEn ? 'Choose an image' : 'Choisir une image')}</span>
                           </div>
                           <input
                             type="file"
@@ -347,7 +354,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-stone-500">Description Courte</label>
+                  <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Short Description' : 'Description Courte'}</label>
                   <input
                     type="text"
                     value={formData.shortDescription}
@@ -357,7 +364,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-stone-500">Description Complète</label>
+                  <label className="text-[10px] font-black uppercase text-stone-500">{isEn ? 'Full Description' : 'Description Complète'}</label>
                   <textarea
                     rows={4}
                     value={formData.description}
@@ -374,7 +381,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                       onChange={(e) => setFormData({...formData, inStock: e.target.checked})}
                       className="w-4 h-4 accent-[#1C3022]"
                     />
-                    <span className="text-[10px] font-black uppercase">En Stock</span>
+                    <span className="text-[10px] font-black uppercase">{isEn ? 'In Stock' : 'En Stock'}</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -393,14 +400,14 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ currentUser }) => 
                     onClick={() => setIsModalOpen(false)}
                     className="px-6 py-3 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100 cursor-pointer"
                   >
-                    Annuler
+                    {isEn ? 'Cancel' : 'Annuler'}
                   </button>
                   <button
                     type="submit"
                     className="px-8 py-3 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-black text-xs shadow-lg flex items-center gap-2 cursor-pointer transition-all"
                   >
                     <Save className="w-4 h-4" />
-                    ENREGISTRER
+                    {isEn ? 'SAVE' : 'ENREGISTRER'}
                   </button>
                 </div>
               </form>

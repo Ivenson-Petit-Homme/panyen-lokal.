@@ -74,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <img
               src={panyenLogo}
-              alt="Logo Panyen Lokal"
+              alt={isEn ? "Panyen Lokal Logo" : "Logo Panyen Lokal"}
               className="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
               referrerPolicy="no-referrer"
             />
@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav
             id="navbar-container"
             className="hidden lg:flex items-center gap-7"
-            aria-label="Navigation principale"
+            aria-label={isEn ? "Main navigation" : "Navigation principale"}
           >
             {navLinks.map((link) => {
               const isActive = currentRoute === link.id;

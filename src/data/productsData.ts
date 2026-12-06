@@ -1,4 +1,4 @@
-import { Product, DepartmentOrchard } from '../types';
+import { Product, DepartmentOrchard, ProductCategory } from '../types';
 import ricinFlaconImg from '../assets/images/huile_ricin_flacon_1786847591002.jpg';
 import grandTamarFrontImg from '../assets/images/grand_tamar_face_exact_1789970399816.jpg';
 import grandTamarBackImg from '../assets/images/grand_tamar_back_exact_1789970411487.jpg';
@@ -237,8 +237,242 @@ export const PRODUCTS_DATA: Product[] = [
       "Carton Export (24 Tablettes)": { format: "Carton Export (24 Tablettes)", priceUSD: 25.00, priceHTG: 3300, unit: "Carton renforcé 24 tablettes", type: "export", moq: 1, weightKg: 3.2 }
     },
     certifications: ["100% Naturel • Fabriqué en Haïti", "Cacao Agroforestier Équitable", "Qualité Agroalimentaire Certifiée"]
-  },
+  }
 ];
+
+const PRODUCT_EN_TRANSLATIONS: Record<string, Partial<Product>> = {
+  "huile-de-ricin": {
+    title: "Pure Haitian Castor Oil (Lwil Maskriti)",
+    slogan: "Haitian Black Gold — 100% Guaranteed Purity",
+    badge: "FLAGSHIP PRODUCT #1",
+    shortDescription: "100% pure castor oil cold-pressed in Morne-à-Casse (100 gallons/day line) with zero solvents for cosmetic care and B2B export.",
+    description: "Our exceptional castor oil is grown on our 100-hectare plantation and pressed at our industrial plant in Morne-à-Casse (Fort-Liberté, North-East) on a mechanical extraction line producing 100 gallons per day without chemical solvents or hexane. Exceptionally rich in ricinoleic acid (>88%), it deeply stimulates hair growth, restores skin barrier moisture, and meets strict international standards.",
+    origin: "Haiti (100 ha Plantation & Plant: Morne-à-Casse, Fort-Liberté · Office: Caracol)",
+    terroirLocation: "100-Hectare Plantation & Morne-à-Casse Plant (North-East)",
+    highlights: [
+      "Dedicated industrial capacity: 100 gallons per day castor oil extraction line",
+      "100% Pure & Natural with zero petrochemical solvents or hexane",
+      "Ready stock: 2oz Bottle (250 HTG), 4oz Bottle (500 HTG), 128oz Gallon ($70 USD)",
+      "Lab-certified Ricinoleic Acid content > 88.4%"
+    ],
+    ingredients: [
+      "100% Pure Haitian Ricinus Communis Seed Oil (Haitian Black Castor Oil)",
+      "Zero additives, preservative-free, unrefined & undiluted"
+    ],
+    usageInstructions: [
+      "Hair Care: Apply section by section onto scalp and massage in circular motions for 10 minutes. Leave on as an oil treatment for 30–60 minutes or overnight.",
+      "Lashes & Eyebrows: Apply sparingly at bedtime using a clean applicator brush.",
+      "Skin & Nails: Massage onto dry areas, stretch marks, cracked heels, or brittle nails.",
+      "Direct Pickup: Available at our locations in Caracol (Haiti) and Lauderhill, Florida (USA)."
+    ],
+    technicalSpecs: {
+      "Ricinoleic Acid": "88.4% - 90.2%",
+      "Acid Value": "< 1.8 mg KOH/g",
+      "Saponification Value": "176 - 186",
+      "Iodine Value": "82 - 88",
+      "Density (20°C)": "0.958 - 0.968 g/cm³",
+      "Extraction Process": "Semi-industrial mechanical pressing, hexane-free",
+      "Origin": "North-East, Haiti (EKAM Village, Caracol)"
+    },
+    certifications: [
+      "Laboratory Purity Certificate",
+      "Non-GMO",
+      "Haiti Fair Trade",
+      "Safety Data Sheet (SDS/MSDS)"
+    ]
+  },
+  "cognac-grand-tamar": {
+    title: "Grand Tamar Prestige Cognac",
+    slogan: "Exceptional cognac crafted with tamarind fruit (43% Alc./Vol.)",
+    badge: "PRESTIGE COGNAC 43%",
+    shortDescription: "750ml prestige cognac aged in oak casks with selected tamarind fruit from Caracol, Haiti.",
+    description: "GRAND TAMAR is an exceptional cognac born of traditional distillation craftsmanship and patient oak-cask aging. Its rich, harmonious bouquet reveals nuanced notes of dried fruit, vanilla, and warm spices, delivering a deep, refined tasting experience crafted for discerning connoisseurs.",
+    origin: "Caracol, Cap-Haitien, North-East, Haiti",
+    terroirLocation: "Tamarind Orchards of Caracol & Grand Bassin",
+    highlights: [
+      "Crafted with hand-selected tamarind fruit (43% Alc./Vol.)",
+      "Aged in oak casks with rich notes of vanilla and dried fruits",
+      "750ml prestige glass bottle with gold crest and presentation box",
+      "Official Panyen Lokal production in Caracol, Haiti"
+    ],
+    ingredients: [
+      "Noble distillate aged in oak casks",
+      "Natural pulp and extract of Haitian tamarind fruit (Grand Bassin / Caracol)",
+      "Subtle notes of native Haitian sweet spices"
+    ],
+    usageInstructions: [
+      "Neat Tasting: Serve in a snifter glass at room temperature (18–20°C).",
+      "Prestige Digestif: Sip slowly to savor the lingering oak and tamarind finish.",
+      "Corporate Gift & B2B Export: Ideal for executive celebrations and diaspora hospitality."
+    ],
+    technicalSpecs: {
+      "Alcohol Content": "43% ALC./VOL.",
+      "Volume": "750 ml",
+      "Bottle": "Heavy prestige glass with engraved stopper",
+      "Aging": "Selected oak casks",
+      "Producer Address": "B6 39H Caracol, Cap-Haitien, Haiti"
+    },
+    certifications: [
+      "Prestige Cognac — Product of Haiti",
+      "43% ALC./VOL. Certified",
+      "Caracol / Cap-Haitien Origin"
+    ]
+  },
+  "tiz-vin-de-miel": {
+    title: "La Cerisière — Honey Wine (Vin de Miel)",
+    slogan: "Produced by Panyen Lokal · Maceration of cherry, morello cherries & pure honey (siwo myèl)",
+    badge: "NATURAL CREATION",
+    shortDescription: "La Cerisière Honey Wine: maceration of cherries, morello cherries, and our own pure hive honey (siwo myèl) with bitter orange aromatics.",
+    description: "La Cerisière — Honey Wine (Tiz Vin de Miel) is an artisanal maceration of cherries, morello cherries, and our own pure raw honey (siwo myèl) harvested from our beekeeping hives. It opens with an aromatic, peppery bitter-orange (bigarade) bouquet, supported by silky tannins and a crisp, full-bodied, refreshing finish.",
+    origin: "B6 39H Caracol, Cap-Haitien & Morne-à-Casse (Fort-Liberté), Haiti",
+    terroirLocation: "Panyen Lokal Apiaries & Bee Farming (Siwo Myèl)",
+    highlights: [
+      "Crafted using pure raw honey (siwo myèl) from our own beekeeping hives",
+      "Cherry and morello cherry maceration with peppery bitter-orange aromatics",
+      "Silky tannins with a crisp, juicy, and refreshing palate",
+      "Official Panyen Lokal production (B6 39H Caracol, Cap-Haitien, Haiti)"
+    ],
+    ingredients: [
+      "Pure raw honey (siwo myèl harvested from our own apiaries)",
+      "Local Haitian cherry and morello cherry maceration",
+      "Aromatic bitter orange (bigarade)",
+      "Purified spring water & controlled fermentation"
+    ],
+    usageInstructions: [
+      "Aperitif: Serve well chilled between 6°C and 8°C.",
+      "Food Pairing: Pairs wonderfully with fresh cheese, cassava flatbread, or tropical fruit."
+    ],
+    technicalSpecs: {
+      "Alcohol Content": "12.5% Vol.",
+      "Volume": "750 ml",
+      "Residual Sugar": "Balanced semi-sweet",
+      "Fermentation": "Temperature-controlled stainless vats"
+    },
+    certifications: [
+      "Sustainable Beekeeping",
+      "Low Sulfites",
+      "Certified Haitian Terroir"
+    ]
+  },
+  "chocolat-artisanal": {
+    title: "Haitian Artisanal Cocoa Chocolate Bar",
+    slogan: "100% Natural • Traditional Pure Haitian Cocoa Bar (150 HTG)",
+    badge: "100% COCOA BAR",
+    shortDescription: "Traditional Haitian artisanal pure cocoa bar (Tablèt Chokola Peyi), 100% natural roasted cocoa (150 HTG).",
+    description: "Panyen Lokal's Artisanal Chocolate Bar is crafted according to centuries-old Haitian culinary tradition. Shaped as a traditional pure cocoa tablet (Tablèt Chokola Peyi), it is made from carefully selected Haitian cocoa beans, roasted over wood fire and stone-ground without preservatives or artificial additives—delivering the bold, authentic flavor of mountain Creole hot chocolate.",
+    origin: "North & Grand'Anse, Haiti (Packaged in Caracol)",
+    terroirLocation: "Shade-Grown Cacao Orchards of Northern Haiti & EKAM Village",
+    highlights: [
+      "100% Natural • Made in Haiti as a traditional artisan cocoa bar",
+      "Accessible local price: 150 HTG per pure chocolate bar",
+      "Pure Haitian cocoa beans with zero soy lecithin or artificial flavors",
+      "Ideal for preparing authentic traditional Haitian hot chocolate"
+    ],
+    ingredients: [
+      "100% Pure Haitian cocoa liquor & natural cocoa butter",
+      "Traditional warm mountain spices (cinnamon, nutmeg)",
+      "Natural star anise essence and a hint of island vanilla"
+    ],
+    usageInstructions: [
+      "Traditional Hot Chocolate: Grate or crumble half a bar into 250ml of hot water or milk with a pinch of salt.",
+      "Simmer gently for 3 to 5 minutes while stirring until smooth and frothy.",
+      "Serve piping hot alongside toasted cassava flatbread or mamba peanut butter toast."
+    ],
+    technicalSpecs: {
+      "Format": "Traditional artisanal chocolate tablet (Tablèt Chokola)",
+      "Net Weight": "Individual pure cocoa bar",
+      "Origin": "100% Haiti (Caracol, North-East)",
+      "Shelf Life": "24 months in a cool, dry place"
+    },
+    certifications: [
+      "100% Natural • Made in Haiti",
+      "Fair Trade Agroforestry Cocoa",
+      "Certified Food-Grade Quality"
+    ]
+  }
+};
+
+export function getCategoryLabel(category: ProductCategory | string, isEn: boolean): string {
+  if (!isEn) return category;
+  switch (category) {
+    case 'Huiles & Soins Naturels':
+      return 'Oils & Natural Care';
+    case 'Boissons & Liqueurs':
+      return 'Spirits & Beverages';
+    case 'Épicerie & Alimentaire':
+      return 'Fine Grocery & Foods';
+    default:
+      return category;
+  }
+}
+
+export function getFormatLabel(format: string, isEn: boolean): string {
+  if (!isEn || !format) return format;
+  const map: Record<string, string> = {
+    '2oz (60ml)': '2oz (60ml)',
+    '4oz (120ml)': '4oz (120ml)',
+    'Galon 128oz (3.78L)': '1 Gallon 128oz (3.78L)',
+    'Galon 128oz': '1 Gallon 128oz',
+    'Baril Export 54 Gallons': '54-Gallon Export Drum',
+    '750ml (43% Alc./Vol.)': '750ml (43% Alc./Vol.)',
+    'Bouteille 750ml': '750ml Bottle',
+    '750ml': '750ml',
+    'Caisse Export (6 Bouteilles 750ml)': 'Export Case (6 x 750ml Bottles)',
+    'Tablette (Cacao Pur)': 'Bar (Pure Cocoa)',
+    'Tablette Traditionnelle (Cacao Pur)': 'Traditional Bar (Pure Cocoa)',
+    'Paquet 3 Tablettes': '3-Bar Pack',
+    'Pack 3 Tablettes': '3-Bar Pack',
+    'Carton Export (24 Tablettes)': 'Export Carton (24 Bars)',
+    'Standard': 'Standard'
+  };
+  return map[format] || format
+    .replace(/Galon/gi, 'Gallon')
+    .replace(/Bouteilles/gi, 'Bottles')
+    .replace(/Bouteille/gi, 'Bottle')
+    .replace(/Caisse Export/gi, 'Export Case')
+    .replace(/Baril Export/gi, 'Export Drum')
+    .replace(/Paquet/gi, 'Pack')
+    .replace(/Tablettes/gi, 'Bars')
+    .replace(/Tablette/gi, 'Bar')
+    .replace(/Cacao Pur/gi, 'Pure Cocoa');
+}
+
+export function getLocalizedProduct(product: Product, isEn: boolean): Product {
+  // Always ensure canonical Vite-imported images are preserved if DB returned raw /src paths
+  const canonical = PRODUCTS_DATA.find((p) => p.id === product.id);
+  const safeImage =
+    product.image && product.image.startsWith('/src/') && canonical
+      ? canonical.image
+      : product.image || canonical?.image || '';
+  const safeGallery =
+    product.gallery && product.gallery.some((g) => g.startsWith('/src/')) && canonical?.gallery
+      ? canonical.gallery
+      : product.gallery || canonical?.gallery;
+
+  if (!isEn) {
+    return {
+      ...product,
+      image: safeImage,
+      gallery: safeGallery
+    };
+  }
+
+  const enData = PRODUCT_EN_TRANSLATIONS[product.id];
+  if (!enData) {
+    return {
+      ...product,
+      image: safeImage,
+      gallery: safeGallery
+    };
+  }
+
+  return {
+    ...product,
+    ...enData,
+    image: safeImage,
+    gallery: safeGallery
+  };
+}
 
 export const HAITI_DEPARTMENTS_ORCHARDS: DepartmentOrchard[] = [
   {
@@ -262,6 +496,32 @@ export const HAITI_DEPARTMENTS_ORCHARDS: DepartmentOrchard[] = [
     coordinates: { x: 74, y: 22 }
   }
 ];
+
+export function getHaitiOrchards(isEn: boolean): DepartmentOrchard[] {
+  if (!isEn) return HAITI_DEPARTMENTS_ORCHARDS;
+  return [
+    {
+      id: "nord-est",
+      name: "North-East (Morne-à-Casse, Fort-Liberté)",
+      capital: "Plantation & Plant: Morne-à-Casse · Office: Caracol",
+      hectares: 100,
+      producersCount: 150,
+      keyCrops: [
+        "Castor / Maskriti (Flagship Crop)",
+        "Tamarind",
+        "Corn",
+        "Black Beans",
+        "Okra (Gombo)",
+        "Cocoa",
+        "Coffee"
+      ],
+      altitude: "10m - 350m",
+      soilType: "Fertile alluvial & clay-loam soil",
+      description: "100-hectare plantation and agro-industrial plant located in Morne-à-Casse (Fort-Liberté) building Haiti's largest castor plantation alongside tamarind, corn, black beans, okra, cocoa, and coffee, with our administrative office at EKAM Village in Caracol.",
+      coordinates: { x: 74, y: 22 }
+    }
+  ];
+}
 
 export const COMPANY_INFO = {
   name: "PANYEN LOKAL",

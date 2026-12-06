@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface ImageWithSkeletonProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   containerClassName?: string;
@@ -22,6 +23,8 @@ export const ImageWithSkeleton: React.FC<ImageWithSkeletonProps> = ({
   onClick,
   ...props
 }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [currentSrc, setCurrentSrc] = useState<string | undefined>(src);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
@@ -90,7 +93,7 @@ export const ImageWithSkeleton: React.FC<ImageWithSkeletonProps> = ({
       {hasError ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-stone-100 text-stone-400 p-4 text-center">
           <ImageOff className="w-8 h-8 mb-1 opacity-50" />
-          <span className="text-xs font-semibold">{fallbackText || alt || 'Image non disponible'}</span>
+          <span className="text-xs font-semibold">{fallbackText || alt || (isEn ? 'Image unavailable' : 'Image non disponible')}</span>
         </div>
       ) : (
         <img

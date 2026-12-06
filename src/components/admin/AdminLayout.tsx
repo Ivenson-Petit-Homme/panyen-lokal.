@@ -5,12 +5,14 @@ import {
   ShoppingBag,
   Users,
   MessageSquare,
+  Mail,
   Settings,
   LogOut,
   ChevronLeft,
   Menu
 } from 'lucide-react';
 import { PageRoute } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -25,6 +27,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   activeTab,
   setActiveTab
 }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window !== 'undefined') {
       return window.innerWidth >= 1024;
@@ -34,10 +39,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'orders', label: 'Commandes', icon: ShoppingBag },
-    { id: 'products', label: 'Produits', icon: Package },
-    { id: 'quotes', label: 'Devis B2B', icon: MessageSquare },
-    { id: 'users', label: 'Utilisateurs', icon: Users },
+    { id: 'orders', label: isEn ? 'Orders' : 'Commandes', icon: ShoppingBag },
+    { id: 'products', label: isEn ? 'Products' : 'Produits', icon: Package },
+    { id: 'quotes', label: isEn ? 'B2B Quotes' : 'Devis B2B', icon: MessageSquare },
+    { id: 'messages', label: 'Messages', icon: Mail },
+    { id: 'users', label: isEn ? 'Users' : 'Utilisateurs', icon: Users },
   ];
 
   return (
@@ -86,7 +92,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             className="w-full flex items-center gap-3 p-3 text-white hover:bg-white/5 transition-colors cursor-pointer"
           >
             <LogOut className="w-5 h-5 rotate-180" />
-            {isSidebarOpen && <span>Quitter Admin</span>}
+            {isSidebarOpen && <span>{isEn ? 'Leave Admin' : 'Quitter Admin'}</span>}
           </button>
         </div>
       </aside>
@@ -100,7 +106,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="flex items-center gap-4">
             <div className="text-right">
               <p className="text-xs font-bold text-stone-900">Panyen Lokal Admin</p>
-              <p className="text-[10px] text-stone-500">Service Central EKAM</p>
+              <p className="text-[10px] text-stone-500">{isEn ? 'EKAM Central Service' : 'Service Central EKAM'}</p>
             </div>
             <div className="w-10 h-10 rounded-full bg-[#2A4833] text-white flex items-center justify-center font-black">
               A

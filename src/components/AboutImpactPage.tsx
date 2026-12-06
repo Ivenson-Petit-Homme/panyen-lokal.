@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { HAITI_DEPARTMENTS_ORCHARDS } from '../data/productsData';
-import { DepartmentOrchard, PageRoute } from '../types';
+import React, { useMemo, useState } from 'react';
+import { getHaitiOrchards } from '../data/productsData';
+import { PageRoute } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { OfficialBannerSection } from './OfficialBannerSection';
 import { ImageWithSkeleton } from './ImageWithSkeleton';
@@ -24,7 +24,12 @@ interface AboutImpactPageProps {
 export const AboutImpactPage: React.FC<AboutImpactPageProps> = ({ setCurrentRoute }) => {
   const { language, t } = useLanguage();
   const isEn = language === 'en';
-  const [selectedDept, setSelectedDept] = useState<DepartmentOrchard>(HAITI_DEPARTMENTS_ORCHARDS[0]);
+  const orchards = useMemo(() => getHaitiOrchards(isEn), [isEn]);
+  const [selectedDeptId, setSelectedDeptId] = useState<string>(orchards[0]?.id || 'nord-est');
+  const selectedDept = useMemo(
+    () => orchards.find((d) => d.id === selectedDeptId) || orchards[0],
+    [orchards, selectedDeptId]
+  );
 
   return (
     <div id="about-impact-page" className="min-h-screen bg-[#F6F7F5] text-[#1A1F1C] pb-20">
@@ -77,7 +82,7 @@ export const AboutImpactPage: React.FC<AboutImpactPageProps> = ({ setCurrentRout
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
         <StaggerContainer className="grid grid-cols-2 lg:grid-cols-4 gap-4" staggerDelay={0.1}>
           <StaggerItem className="bg-white p-6 rounded-sm border border-stone-200 shadow-sm text-center">
-            <div className="font-display text-3xl sm:text-4xl font-bold text-[#1C3022] tabular-nums">100 gal/j</div>
+            <div className="font-display text-3xl sm:text-4xl font-bold text-[#1C3022] tabular-nums">{isEn ? '100 gal/day' : '100 gal/j'}</div>
             <p className="text-xs sm:text-sm font-semibold text-stone-700 mt-1">{isEn ? 'Castor Oil Extraction' : 'Capacité Extraction Ricin'}</p>
             <p className="text-[11px] text-stone-500">Morne-à-Casse, Fort-Liberté</p>
           </StaggerItem>
@@ -167,7 +172,7 @@ export const AboutImpactPage: React.FC<AboutImpactPageProps> = ({ setCurrentRout
                 >
                   <ImageWithSkeleton
                     src={recolteImg}
-                    alt="Plantation et paysans partenaires de Panyen Lokal en Haïti"
+                    alt={isEn ? 'Panyen Lokal plantation and partner farmers in Haiti' : 'Plantation et paysans partenaires de Panyen Lokal en Haïti'}
                     containerClassName="w-full h-80 sm:h-96 rounded-2xl"
                     imgClassName="w-full h-80 sm:h-96 object-cover rounded-2xl"
                   />
@@ -199,12 +204,12 @@ export const AboutImpactPage: React.FC<AboutImpactPageProps> = ({ setCurrentRout
 
           {/* Department Selection Pills */}
           <div className="flex flex-wrap justify-center gap-2">
-            {HAITI_DEPARTMENTS_ORCHARDS.map((dept) => {
+            {orchards.map((dept) => {
               const isSelected = selectedDept.id === dept.id;
               return (
                 <button
                   key={dept.id}
-                  onClick={() => setSelectedDept(dept)}
+                  onClick={() => setSelectedDeptId(dept.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                     isSelected
                       ? 'bg-[#2A4833] text-white shadow-md'

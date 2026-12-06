@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentRoute }) => {
               <div className="w-11 h-11 rounded-sm bg-white p-1 flex items-center justify-center shrink-0">
                 <img
                   src={panyenLogo}
-                  alt="Logo Panyen Lokal"
+                  alt={isEn ? "Panyen Lokal Logo" : "Logo Panyen Lokal"}
                   className="w-full h-full object-contain"
                   referrerPolicy="no-referrer"
                 />
@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentRoute }) => {
                 </div>
                 <div className="flex items-center gap-2 text-stone-200 text-xs sm:text-sm">
                   <Phone className="w-4 h-4 text-[#76BD43] shrink-0" />
-                  <a href="tel:7814698708" className="hover:text-white font-semibold text-white">Tel : 781-469-8708</a>
+                  <a href="tel:7814698708" className="hover:text-white font-semibold text-white">{isEn ? 'Tel: 781-469-8708' : 'Tél : 781-469-8708'}</a>
                 </div>
               </div>
 
@@ -110,11 +110,11 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentRoute }) => {
               <div className="p-4 rounded-sm bg-[#142318] border border-[#2A4833] space-y-2 text-sm">
                 <div className="font-display text-base font-bold uppercase text-white flex items-center gap-2">
                   <span>🇭🇹</span>
-                  <span>Biwo Caracol</span>
+                  <span>{isEn ? 'Caracol Office' : 'Biwo Caracol'}</span>
                 </div>
                 <div className="flex items-start gap-2 text-stone-300 text-xs sm:text-sm">
                   <MapPin className="w-4 h-4 text-[#76BD43] shrink-0 mt-0.5" />
-                  <span className="leading-snug">B6-39, Village Ekam, Caracol, Haïti</span>
+                  <span className="leading-snug">{isEn ? 'B6-39, EKAM Village, Caracol, Haiti' : 'B6-39, Village Ekam, Caracol, Haïti'}</span>
                 </div>
                 <div className="flex items-center gap-2 text-stone-200 text-xs sm:text-sm">
                   <Phone className="w-4 h-4 text-[#76BD43] shrink-0" />

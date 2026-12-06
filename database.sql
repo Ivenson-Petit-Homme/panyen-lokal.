@@ -121,6 +121,32 @@ CREATE TABLE IF NOT EXISTS b2b_quotes (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- 7b. Contact Messages table
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    reference_number VARCHAR(30) UNIQUE NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(160) NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    email_sent TINYINT(1) DEFAULT 0,
+    email_provider VARCHAR(50),
+    status ENUM('nouveau', 'lu', 'repondu') DEFAULT 'nouveau',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 7c. Contact Delivery Settings table
+CREATE TABLE IF NOT EXISTS contact_settings (
+    id INT PRIMARY KEY DEFAULT 1,
+    recipient_email VARCHAR(160) NOT NULL DEFAULT 'panyenlokalsa@gmail.com',
+    web3forms_access_key VARCHAR(120) DEFAULT '0dff6a62-e976-4fd9-87dd-a2cd41995f53',
+    delivery_mode ENUM('formsubmit', 'web3forms') DEFAULT 'web3forms',
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO contact_settings (id, recipient_email, web3forms_access_key, delivery_mode)
+VALUES (1, 'panyenlokalsa@gmail.com', '0dff6a62-e976-4fd9-87dd-a2cd41995f53', 'web3forms');
+
 -- ============================================
 -- 8. INSERT ADMIN USER (password: admin123)
 -- Hash bcrypt for 'admin123' generated automatically at server start

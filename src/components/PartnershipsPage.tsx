@@ -211,7 +211,7 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
-                      placeholder="email@organisation.com"
+                      placeholder={isEn ? "email@organization.com" : "email@organisation.com"}
                     />
                   </div>
                   <div>

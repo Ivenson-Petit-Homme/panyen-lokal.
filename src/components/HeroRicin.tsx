@@ -22,9 +22,9 @@ export const HeroRicin: React.FC<HeroRicinProps> = ({
   const { language, t } = useLanguage();
   const isEn = language === 'en';
   const backgroundSlides = [
-    { id: 0, image: fondChamp1, alt: "Champs fertiles et plantations agricoles de Panyen Lokal en Haïti" },
-    { id: 1, image: fondChamp2, alt: "Récoltes agricoles et terroirs agroforestiers d'Haïti" },
-    { id: 2, image: fondChamp3, alt: "Agriculture durable et production nationale dans le Nord-Est d'Haïti" }
+    { id: 0, image: fondChamp1, alt: isEn ? "Fertile fields and agricultural plantations of Panyen Lokal in Haiti" : "Champs fertiles et plantations agricoles de Panyen Lokal en Haïti" },
+    { id: 1, image: fondChamp2, alt: isEn ? "Agricultural harvests and agroforestry terroirs of Haiti" : "Récoltes agricoles et terroirs agroforestiers d'Haïti" },
+    { id: 2, image: fondChamp3, alt: isEn ? "Sustainable agriculture and national production in North-East Haiti" : "Agriculture durable et production nationale dans le Nord-Est d'Haïti" }
   ];
 
   const [currentBgIndex, setCurrentBgIndex] = useState<number>(0);

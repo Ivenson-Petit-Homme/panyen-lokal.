@@ -37,7 +37,7 @@ export const OfficialBannerSection: React.FC<OfficialBannerSectionProps> = ({
       labelKey: "banner.objective1.label",
       title: isEn ? "Produce & Harvest" : "Produire & Récolter",
       desc: isEn 
-        ? "100 hectares in Morne-à-Casse, Fort-Liberté (Nord-Est) building Haiti's largest castor plantation with tamarind, corn, black beans, okra, cacao and coffee."
+        ? "100 hectares in Morne-à-Casse, Fort-Liberté (North-East) building Haiti's largest castor plantation with tamarind, corn, black beans, okra, cacao and coffee."
         : "100 hectares à Morne-à-Casse, Fort-Liberté (Nord-Est) dédiés à la plus grande plantation de ricin d'Haïti avec tamarin, maïs, pois noir, gombo, cacao et café."
     },
     {
@@ -322,7 +322,7 @@ export const OfficialBannerSection: React.FC<OfficialBannerSectionProps> = ({
               <button
                 onClick={() => setIsLightboxOpen(false)}
                 className="absolute -top-12 right-0 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                aria-label="Fèmen"
+                aria-label={isEn ? "Close" : "Fèmen"}
               >
                 <X className="w-6 h-6" />
               </button>
@@ -330,14 +330,14 @@ export const OfficialBannerSection: React.FC<OfficialBannerSectionProps> = ({
               <div className="bg-[#2A4833] p-3 rounded-2xl border-2 border-[#E59500] shadow-2xl max-h-[85vh] overflow-y-auto">
                 <ImageWithSkeleton
                   src={rollupBannerImg}
-                  alt="Banyè Ofisyèl Panyen Lokal"
+                  alt={isEn ? "Panyen Lokal Official Banner" : "Banyè Ofisyèl Panyen Lokal"}
                   containerClassName="w-full h-auto max-h-[75vh] flex items-center justify-center rounded-lg"
                   imgClassName="w-full h-auto object-contain rounded-lg max-h-[75vh]"
                 />
 
                 <div className="mt-3 flex items-center justify-between text-xs text-stone-200 px-2">
                   <div>
-                    <strong className="text-[#E59500] block font-serif text-sm">PANYEN LOKAL • Stand Roll-up</strong>
+                    <strong className="text-[#E59500] block font-serif text-sm">PANYEN LOKAL • {isEn ? 'Roll-up Stand' : 'Stand Roll-up'}</strong>
                     <span>{t('banner.quote')}</span>
                   </div>
                   <button

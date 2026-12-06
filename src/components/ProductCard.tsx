@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Product, DeliveryRegion } from '../types';
 import { getRegionalPrice } from '../utils/pricing';
+import { getCategoryLabel, getFormatLabel } from '../data/productsData';
 import { useLanguage } from '../context/LanguageContext';
 import { ImageWithSkeleton } from './ImageWithSkeleton';
 import { Info, Images, MessageCircle } from 'lucide-react';
@@ -52,7 +53,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   };
 
   const whatsappMessage = encodeURIComponent(
-    `Bonjour Panyen Lokal, je souhaite des informations sur le produit "${product.title}" (${selectedFormat}) au tarif de ${displayPriceLabel()}.`
+    isEn
+      ? `Hello Panyen Lokal, I would like information about "${product.title}" (${getFormatLabel(selectedFormat, true)}) priced at ${displayPriceLabel()}.`
+      : `Bonjour Panyen Lokal, je souhaite des informations sur le produit "${product.title}" (${selectedFormat}) au tarif de ${displayPriceLabel()}.`
   );
 
   return (
@@ -106,7 +109,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#3D684A]">
-            {product.category}
+            {getCategoryLabel(product.category, isEn)}
           </div>
 
           <h3
@@ -141,7 +144,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                         : 'bg-[#F6F7F5] text-stone-700 border border-stone-200 hover:border-[#5B9B6E]'
                     }`}
                   >
-                    {fmt}
+                    {getFormatLabel(fmt, isEn)}
                   </button>
                 );
               })}
@@ -160,7 +163,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </span>
           </div>
           <span className="text-xs text-stone-500 font-semibold truncate max-w-[130px]">
-            {selectedFormat}
+            {getFormatLabel(selectedFormat, isEn)}
           </span>
         </div>
 

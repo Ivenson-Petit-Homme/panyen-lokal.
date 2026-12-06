@@ -57,6 +57,54 @@ export const REGIONS_CONFIG: Record<DeliveryRegion, RegionConfig> = {
   }
 };
 
+export const EN_REGIONS_CONFIG: Record<DeliveryRegion, RegionConfig> = {
+  haiti: {
+    ...REGIONS_CONFIG.haiti,
+    name: 'Haiti (Local & National Market)',
+    deliveryLeadTime: '24h – 48h (Local delivery & pickup hubs)',
+    hubLocation: 'EKAM Village, Caracol / Cap-Haitien / Port-au-Prince',
+    paymentMethods: [
+      'MonCash (Digicel)',
+      'Natcash (Natcom)',
+      'Bank Transfer (SOGEBANK / UNIBANK / BUH)',
+      'Cash on Delivery'
+    ]
+  },
+  usa: {
+    ...REGIONS_CONFIG.usa,
+    name: 'United States & Diaspora (USA / Canada)',
+    deliveryLeadTime: '4 – 7 business days (Express air & ocean freight)',
+    hubLocation: 'Cap-Haitien Export Hub -> Miami / New York / Boston / Montreal Hub',
+    paymentMethods: [
+      'International Credit/Debit Card (Visa / Mastercard / Amex)',
+      'Zelle (Instant Transfer)',
+      'International Wire Transfer (Wire / SWIFT)',
+      'PayPal Express'
+    ]
+  },
+  dominican_republic: {
+    ...REGIONS_CONFIG.dominican_republic,
+    name: 'Dominican Republic (Cross-Border Corridor)',
+    deliveryLeadTime: '2 – 4 business days (Secured overland corridor)',
+    hubLocation: 'Ouanaminthe / Dajabón Corridor -> Santo Domingo & Santiago',
+    paymentMethods: [
+      'Local Bank Transfer (Banco BHD / Banreservas / Banco Popular)',
+      'Zelle / US Dollars (USD)',
+      'Cash on Delivery (Santo Domingo / Santiago)',
+      'International Credit/Debit Card'
+    ]
+  }
+};
+
+export function getRegionsConfig(isEn: boolean): Record<DeliveryRegion, RegionConfig> {
+  return isEn ? EN_REGIONS_CONFIG : REGIONS_CONFIG;
+}
+
+export function getRegionConfig(regionId: DeliveryRegion, isEn: boolean): RegionConfig {
+  const configs = getRegionsConfig(isEn);
+  return configs[regionId] || configs.haiti;
+}
+
 /**
  * Calcule la tarification exacte d'un format produit selon la région de destination
  */

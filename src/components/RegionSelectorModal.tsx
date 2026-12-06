@@ -1,6 +1,6 @@
 import React from 'react';
 import { DeliveryRegion } from '../types';
-import { REGIONS_CONFIG } from '../utils/pricing';
+import { getRegionsConfig } from '../utils/pricing';
 import { useLanguage } from '../context/LanguageContext';
 import { FadeInSection, StaggerContainer, StaggerItem } from './FadeInSection';
 import { motion } from 'motion/react';
@@ -21,6 +21,7 @@ export const RegionSelectorModal: React.FC<RegionSelectorModalProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const isEn = language === 'en';
+  const regionsConfig = getRegionsConfig(isEn);
 
   if (!isOpen) return null;
 
@@ -52,7 +53,7 @@ export const RegionSelectorModal: React.FC<RegionSelectorModalProps> = ({
         {/* Region Cards */}
         <StaggerContainer className="p-6 space-y-3 bg-[#FDFBF7]" staggerDelay={0.08}>
           {(['haiti', 'usa', 'dominican_republic'] as DeliveryRegion[]).map((rId) => {
-            const config = REGIONS_CONFIG[rId];
+            const config = regionsConfig[rId];
             const isSelected = selectedRegion === rId;
 
             return (

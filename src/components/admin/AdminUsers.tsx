@@ -12,6 +12,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { UserAccount } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 import { motion } from 'motion/react';
 
 interface AdminUsersProps {
@@ -19,6 +20,8 @@ interface AdminUsersProps {
 }
 
 export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -45,7 +48,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
 
   const toggleRole = async (userId: string, currentRole: string) => {
     const newRole = currentRole === 'admin' ? 'user' : 'admin';
-    if (!window.confirm(`Voulez-vous vraiment passer cet utilisateur en ${newRole.toUpperCase()} ?`)) return;
+    if (!window.confirm(isEn ? `Are you sure you want to change this user's role to ${newRole.toUpperCase()}?` : `Voulez-vous vraiment passer cet utilisateur en ${newRole.toUpperCase()} ?`)) return;
 
     try {
       const res = await fetch(`/api/admin/users/${userId}/role`, {
@@ -67,7 +70,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
     u.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading) return <div className="py-20 text-center text-stone-500 font-bold uppercase animate-pulse">Chargement de la liste des membres...</div>;
+  if (loading) return <div className="py-20 text-center text-stone-500 font-bold uppercase animate-pulse">{isEn ? 'Loading members list...' : 'Chargement de la liste des membres...'}</div>;
 
   return (
     <div className="space-y-6 animate-fadeIn pb-20">
@@ -77,7 +80,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Rechercher un membre par nom ou email..."
+            placeholder={isEn ? "Search a member by name or email..." : "Rechercher un membre par nom ou email..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-100 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
@@ -85,7 +88,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
         </div>
         <div className="flex items-center gap-2">
           <div className="px-4 py-2 bg-[#2A4833] text-white rounded-xl text-[10px] font-black uppercase tracking-widest border border-[#5B9B6E] shadow-xs">
-            {users.length} Manb Inskri
+            {users.length} {isEn ? 'Registered Members' : 'Manb Inskri'}
           </div>
         </div>
       </div>
@@ -124,7 +127,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
               </div>
               <div className="flex items-center gap-2 text-xs text-stone-600">
                 <Clock className="w-3.5 h-3.5 text-stone-400" />
-                <span>Inscrit le {new Date(user.created_at).toLocaleDateString()}</span>
+                <span>{isEn ? 'Joined on' : 'Inscrit le'} {new Date(user.created_at).toLocaleDateString(isEn ? 'en-US' : 'fr-FR')}</span>
               </div>
               {user.company_name && (
                 <div className="flex items-center gap-2 text-xs text-stone-600 font-bold">
@@ -144,7 +147,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
                 }`}
               >
                 {user.role === 'admin' ? <ShieldAlert className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
-                {user.role === 'admin' ? 'Rétrograder' : 'Promouvoir Admin'}
+                {user.role === 'admin' ? (isEn ? 'Demote' : 'Rétrograder') : (isEn ? 'Promote to Admin' : 'Promouvoir Admin')}
               </button>
               <button className="p-2 bg-stone-50 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer border border-stone-200">
                 <ChevronDown className="w-4 h-4 text-stone-400" />
@@ -156,7 +159,7 @@ export const AdminUsers: React.FC<AdminUsersProps> = ({ currentUser }) => {
 
       {filteredUsers.length === 0 && (
         <div className="py-20 text-center bg-white rounded-3xl border border-stone-200 border-dashed">
-          <p className="text-stone-400 font-bold uppercase tracking-widest">Aucun membre trouvé.</p>
+          <p className="text-stone-400 font-bold uppercase tracking-widest">{isEn ? 'No members found.' : 'Aucun membre trouvé.'}</p>
         </div>
       )}
     </div>

@@ -21,12 +21,15 @@ import {
   Pie
 } from 'recharts';
 import { UserAccount } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AdminDashboardProps {
   currentUser: UserAccount | null;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [stats, setStats] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +59,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-32 space-y-4">
       <div className="w-12 h-12 border-4 border-[#5B9B6E] border-t-transparent rounded-full animate-spin" />
-      <p className="text-stone-500 font-bold animate-pulse">Chargement des données en temps réel...</p>
+      <p className="text-stone-500 font-bold animate-pulse">{isEn ? 'Loading real-time data...' : 'Chargement des données en temps réel...'}</p>
     </div>
   );
 
@@ -67,30 +70,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          title="Chiffre d'Affaires"
+          title={isEn ? "Revenue" : "Chiffre d'Affaires"}
           value={`$${stats?.revenue?.toLocaleString() || '0.00'}`}
-          subtitle="Cumul ventes payées"
+          subtitle={isEn ? "Paid sales cumulative" : "Cumul ventes payées"}
           icon={TrendingUp}
           color="bg-emerald-500"
         />
         <StatCard
-          title="Kòmand Total"
+          title={isEn ? "Total Orders" : "Kòmand Total"}
           value={stats?.totalOrders}
-          subtitle="Volume global"
+          subtitle={isEn ? "Global volume" : "Volume global"}
           icon={ShoppingBag}
           color="bg-[#2A4833]"
         />
         <StatCard
-          title="Manb Inskri"
+          title={isEn ? "Registered Members" : "Manb Inskri"}
           value={stats?.users}
-          subtitle="Baz done kliyan"
+          subtitle={isEn ? "Customer database" : "Baz done kliyan"}
           icon={Users}
           color="bg-[#E59500]"
         />
         <StatCard
-          title="Preparasyon"
+          title={isEn ? "In Preparation" : "Preparasyon"}
           value={stats?.pending}
-          subtitle="Aktif nan Caracol"
+          subtitle={isEn ? "Active in Caracol" : "Aktif nan Caracol"}
           icon={Clock}
           color="bg-amber-500"
         />
@@ -101,8 +104,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
         <div className="lg:col-span-8 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200 shadow-sm">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h3 className="text-lg font-bold text-stone-800">Performance des Ventes</h3>
-              <p className="text-xs text-stone-500 uppercase tracking-widest font-bold">Top 5 Pwodwi yo</p>
+              <h3 className="text-lg font-bold text-stone-800">{isEn ? 'Sales Performance' : 'Performance des Ventes'}</h3>
+              <p className="text-xs text-stone-500 uppercase tracking-widest font-bold">{isEn ? 'Top 5 Products' : 'Top 5 Pwodwi yo'}</p>
             </div>
             <div className="p-2 bg-stone-50 rounded-xl">
               <TrendingUp className="w-5 h-5 text-[#1C3022]" />
@@ -140,7 +143,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
           <div className="bg-[#2A4833] p-6 rounded-3xl text-white shadow-xl h-full border border-[#5B9B6E]">
             <div className="flex items-center gap-2 mb-6">
               <Package className="w-5 h-5 text-[#E59500]" />
-              <h3 className="font-bold uppercase tracking-wider text-sm text-white">État des Stocks</h3>
+              <h3 className="font-bold uppercase tracking-wider text-sm text-white">{isEn ? 'Stock Status' : 'État des Stocks'}</h3>
             </div>
 
             <div className="space-y-4">
@@ -149,7 +152,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
                   <div className="flex justify-between text-xs font-bold text-white">
                     <span className="truncate max-w-[150px]">{item.name}</span>
                     <span className={item.in_stock ? 'text-emerald-400' : 'text-red-400'}>
-                      {item.in_stock ? 'DISPONIBLE' : 'RUPTURE'}
+                      {item.in_stock ? (isEn ? 'AVAILABLE' : 'DISPONIBLE') : (isEn ? 'OUT OF STOCK' : 'RUPTURE')}
                     </span>
                   </div>
                   <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -164,7 +167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
 
             <div className="mt-8 pt-6 border-t border-white/10 text-center">
                <button className="text-[10px] font-black uppercase text-[#E59500] hover:underline cursor-pointer">
-                 Gérer l'inventaire complet
+                 {isEn ? 'Manage full inventory' : "Gérer l'inventaire complet"}
                </button>
             </div>
           </div>
@@ -177,8 +180,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
           <AlertTriangle className="w-6 h-6" />
         </div>
         <div>
-          <h4 className="text-sm font-black text-red-900 uppercase tracking-tight">Alerte Logistique : Port Cap-Haïtien</h4>
-          <p className="text-xs text-red-700">Départ du prochain conteneur 20ft (FCL) vers Miami prévu dans 48h. Vérifiez les scellés des barils PL-DRUM-54.</p>
+          <h4 className="text-sm font-black text-red-900 uppercase tracking-tight">{isEn ? 'Logistics Alert: Cap-Haitien Port' : 'Alerte Logistique : Port Cap-Haïtien'}</h4>
+          <p className="text-xs text-red-700">
+            {isEn
+              ? 'Next 20ft container (FCL) departure to Miami scheduled in 48h. Verify seals on PL-DRUM-54 drums.'
+              : 'Départ du prochain conteneur 20ft (FCL) vers Miami prévu dans 48h. Vérifiez les scellés des barils PL-DRUM-54.'}
+          </p>
         </div>
       </div>
     </div>

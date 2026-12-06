@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserAccount, Order, DeliveryRegion, PageRoute } from '../types';
-import { REGIONS_CONFIG } from '../utils/pricing';
+import { getRegionsConfig } from '../utils/pricing';
+import { PRODUCTS_DATA, getFormatLabel, getLocalizedProduct } from '../data/productsData';
 import { useLanguage } from '../context/LanguageContext';
 import { FadeInSection, StaggerContainer, StaggerItem } from './FadeInSection';
 import { motion } from 'motion/react';
@@ -36,6 +37,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const isEn = language === 'en';
+  const regionsConfig = getRegionsConfig(isEn);
   const [activeTab, setActiveTab] = useState<'orders' | 'profile' | 'destinations'>('orders');
 
   if (!currentUser) {
@@ -72,7 +74,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
     );
   }
 
-  const regionInfo = REGIONS_CONFIG[selectedRegion] || REGIONS_CONFIG.haiti;
+  const regionInfo = regionsConfig[selectedRegion] || regionsConfig.haiti;
 
   const handleLogout = () => {
     setCurrentUser(null);
@@ -126,7 +128,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
                 className="px-4 py-2 bg-white text-[#1C3022] rounded-xl text-xs font-black shadow-lg flex items-center gap-1.5 cursor-pointer border border-[#E59500]"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#1C3022]" />
-                <span>ACCÈS ADMIN</span>
+                <span>{isEn ? 'ADMIN ACCESS' : 'ACCÈS ADMIN'}</span>
               </button>
             )}
           </div>
@@ -146,7 +148,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
             }`}
           >
             <Package className="w-4 h-4" />
-            <span>{t('account.tab_orders').replace('({orders.length})', `(${orders.length})`)}</span>
+            <span>{t('account.tab_orders')} ({orders.length})</span>
           </button>
 
           <button
@@ -218,7 +220,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
             ) : (
               <div className="space-y-4">
                 {orders.map((ord) => {
-                  const regConfig = REGIONS_CONFIG[ord.region] || REGIONS_CONFIG.haiti;
+                  const regConfig = regionsConfig[ord.region] || regionsConfig.haiti;
                   return (
                     <motion.div
                       key={ord.id}
@@ -251,11 +253,16 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
 
                       {/* Items List */}
                       <div className="divide-y divide-stone-100 text-xs">
-                        {ord.items.map((item, idx) => (
+                        {ord.items.map((item, idx) => {
+                          const canonicalProduct = PRODUCTS_DATA.find((p) => p.id === item.productId);
+                          const displayTitle = canonicalProduct
+                            ? getLocalizedProduct(canonicalProduct, isEn).title
+                            : item.productTitle;
+                          return (
                           <div key={idx} className="py-2.5 flex justify-between items-center">
                             <div>
-                              <strong className="text-[#1F2937] block">{item.productTitle}</strong>
-                              <span className="text-stone-500">{t('cart.format_label')} {item.selectedFormat} • {t('detail.quantity')} {item.quantity}</span>
+                              <strong className="text-[#1F2937] block">{displayTitle}</strong>
+                              <span className="text-stone-500">{t('cart.format_label')} {getFormatLabel(item.selectedFormat, isEn)} • {t('detail.quantity')} {item.quantity}</span>
                             </div>
                             <div className="text-right">
                               <span className="font-bold text-[#1F2937]">${(item.unitPriceUSD * item.quantity).toFixed(2)} USD</span>
@@ -266,7 +273,8 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
                               )}
                             </div>
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
 
                       {/* Summary and Address */}
@@ -287,7 +295,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
                             <span className="font-semibold text-stone-800">${ord.subtotalUSD.toFixed(2)} USD</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-stone-500">{t('cart.freight_label').replace('{region}', regConfig.name)}</span>
+                            <span className="text-stone-500">{t('cart.freight_label')} ({regConfig.name}){isEn ? ':' : ' :'}</span>
                             <span className="font-semibold text-stone-800">
                               {ord.exportShippingFeeUSD === 0 ? (
                                 <span className="text-white font-bold bg-[#2A4833] px-2 py-0.5 rounded border border-[#5B9B6E] shadow-xs">{t('cart.free_label')}</span>
@@ -384,7 +392,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {(['haiti', 'usa', 'dominican_republic'] as DeliveryRegion[]).map((rId) => {
-                const conf = REGIONS_CONFIG[rId];
+                const conf = regionsConfig[rId];
                 const isSelected = selectedRegion === rId;
                 return (
                   <div

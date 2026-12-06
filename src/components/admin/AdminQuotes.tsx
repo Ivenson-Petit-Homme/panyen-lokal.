@@ -11,12 +11,15 @@ import {
   MoreVertical
 } from 'lucide-react';
 import { UserAccount } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AdminQuotesProps {
   currentUser: UserAccount | null;
 }
 
 export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [quotes, setQuotes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -39,7 +42,7 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
     fetchQuotes();
   }, [currentUser]);
 
-  if (loading) return <div className="py-20 text-center text-stone-500">Chajman Devis B2B...</div>;
+  if (loading) return <div className="py-20 text-center text-stone-500">{isEn ? 'Loading B2B Quotes...' : 'Chajman Devis B2B...'}</div>;
 
   return (
     <div className="space-y-6 animate-fadeIn">
@@ -64,7 +67,7 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-stone-600">
                   <div className="flex items-center gap-2">
                     <FileText className="w-3.5 h-3.5 text-[#1C3022]" />
-                    <span>Responsable: <strong>{quote.contact_person}</strong></span>
+                    <span>{isEn ? 'Contact Person:' : 'Responsable:'} <strong>{quote.contact_person}</strong></span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Mail className="w-3.5 h-3.5 text-[#1C3022]" />
@@ -76,11 +79,11 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Globe2 className="w-3.5 h-3.5 text-[#1C3022]" />
-                    <span>Destinasyon: <strong>{quote.destination_country}</strong></span>
+                    <span>{isEn ? 'Destination:' : 'Destinasyon:'} <strong>{quote.destination_country}</strong></span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Briefcase className="w-3.5 h-3.5 text-[#1C3022]" />
-                    <span>Sektè: {quote.industry}</span>
+                    <span>{isEn ? 'Industry:' : 'Sektè:'} {quote.industry}</span>
                   </div>
                 </div>
               </div>
@@ -88,9 +91,9 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
               {/* Status & Requirements */}
               <div className="lg:w-1/3 bg-stone-50 rounded-2xl p-4 border border-stone-100 flex flex-col justify-between space-y-4">
                 <div>
-                  <span className="text-[10px] font-bold text-stone-400 uppercase block mb-1">Exigences Spécifiques :</span>
+                  <span className="text-[10px] font-bold text-stone-400 uppercase block mb-1">{isEn ? 'Specific Requirements:' : 'Exigences Spécifiques :'}</span>
                   <p className="text-[11px] text-stone-700 italic line-clamp-3">
-                    "{quote.requirements || 'Aucune exigence particulière spécifiée.'}"
+                    "{quote.requirements || (isEn ? 'No specific requirements specified.' : 'Aucune exigence particulière spécifiée.')}"
                   </p>
                 </div>
 
@@ -102,7 +105,7 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
                     {quote.status}
                   </div>
                   <button className="text-xs font-bold text-[#1C3022] hover:underline cursor-pointer">
-                    Répondre au devis
+                    {isEn ? 'Reply to quote' : 'Répondre au devis'}
                   </button>
                 </div>
               </div>
@@ -112,7 +115,7 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
 
         {quotes.length === 0 && (
           <div className="bg-white rounded-3xl border-2 border-dashed border-stone-200 p-20 text-center text-stone-400">
-            Aucune demande de devis B2B pour le moment.
+            {isEn ? 'No B2B quote requests yet.' : 'Aucune demande de devis B2B pour le moment.'}
           </div>
         )}
       </div>

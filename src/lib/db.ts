@@ -36,6 +36,14 @@ interface LocalDatabase {
   orders: any[];
   order_items: any[];
   b2b_quotes: any[];
+  contact_messages: any[];
+  contact_settings?: {
+    id: number;
+    recipient_email: string;
+    web3forms_access_key: string;
+    delivery_mode: string;
+    updated_at: string;
+  };
 }
 
 // Données initiales par défaut des 5 produits officiels
@@ -280,6 +288,23 @@ function loadLocalDatabase(): LocalDatabase {
       const content = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(content);
       if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+        if (!Array.isArray(parsed.contact_messages)) {
+          parsed.contact_messages = [];
+        }
+        if (!parsed.contact_settings) {
+          parsed.contact_settings = {
+            id: 1,
+            recipient_email: 'panyenlokalsa@gmail.com',
+            web3forms_access_key: '0dff6a62-e976-4fd9-87dd-a2cd41995f53',
+            delivery_mode: 'web3forms',
+            updated_at: new Date().toISOString()
+          };
+        } else if (!parsed.contact_settings.web3forms_access_key) {
+          parsed.contact_settings.web3forms_access_key = '0dff6a62-e976-4fd9-87dd-a2cd41995f53';
+          parsed.contact_settings.delivery_mode = 'web3forms';
+          parsed.contact_settings.updated_at = new Date().toISOString();
+          saveLocalDatabase(parsed);
+        }
         localDbCache = parsed;
         return parsed;
       }
@@ -313,7 +338,15 @@ function loadLocalDatabase(): LocalDatabase {
     product_formats: formats,
     orders: [],
     order_items: [],
-    b2b_quotes: []
+    b2b_quotes: [],
+    contact_messages: [],
+    contact_settings: {
+      id: 1,
+      recipient_email: 'panyenlokalsa@gmail.com',
+      web3forms_access_key: '0dff6a62-e976-4fd9-87dd-a2cd41995f53',
+      delivery_mode: 'web3forms',
+      updated_at: new Date().toISOString()
+    }
   };
 
   saveLocalDatabase(newDb);
@@ -688,6 +721,85 @@ function executeLocalQuery<T>(sql: string, params: any[]): T {
 
   if (upper.includes('FROM B2B_QUOTES')) {
     return [...db.b2b_quotes].sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()) as unknown as T;
+  }
+
+  // 7b. CONTACT MESSAGES
+  if (upper.startsWith('INSERT INTO CONTACT_MESSAGES')) {
+    const [referenceNumber, name, email, subject, message, emailSent, emailProvider] = params;
+    if (!Array.isArray(db.contact_messages)) {
+      db.contact_messages = [];
+    }
+    const msgRecord = {
+      id: db.contact_messages.length + 1,
+      reference_number: referenceNumber,
+      name,
+      email,
+      subject,
+      message,
+      email_sent: emailSent ? 1 : 0,
+      email_provider: emailProvider || '',
+      status: 'nouveau',
+      created_at: new Date().toISOString()
+    };
+    db.contact_messages.push(msgRecord);
+    saveLocalDatabase(db);
+    return { affectedRows: 1, insertId: msgRecord.id } as unknown as T;
+  }
+
+  if (upper.includes('FROM CONTACT_MESSAGES')) {
+    const list = Array.isArray(db.contact_messages) ? db.contact_messages : [];
+    return [...list].sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()) as unknown as T;
+  }
+
+  if (upper.includes('UPDATE CONTACT_MESSAGES SET STATUS = ? WHERE ID = ?')) {
+    const [status, id] = params;
+    const list = Array.isArray(db.contact_messages) ? db.contact_messages : [];
+    const target = list.find(m => String(m.id) === String(id));
+    if (target) {
+      target.status = status;
+      saveLocalDatabase(db);
+    }
+    return { affectedRows: target ? 1 : 0 } as unknown as T;
+  }
+
+  if (upper.includes('UPDATE CONTACT_MESSAGES SET EMAIL_SENT = ?, EMAIL_PROVIDER = ? WHERE REFERENCE_NUMBER = ?')) {
+    const [emailSent, emailProvider, ref] = params;
+    const list = Array.isArray(db.contact_messages) ? db.contact_messages : [];
+    const target = list.find(m => m.reference_number === ref);
+    if (target) {
+      target.email_sent = emailSent ? 1 : 0;
+      target.email_provider = emailProvider || '';
+      saveLocalDatabase(db);
+    }
+    return { affectedRows: target ? 1 : 0 } as unknown as T;
+  }
+
+  // 7c. CONTACT SETTINGS
+  if (upper.includes('FROM CONTACT_SETTINGS WHERE ID = 1')) {
+    if (!db.contact_settings) {
+      db.contact_settings = {
+        id: 1,
+        recipient_email: 'panyenlokalsa@gmail.com',
+        web3forms_access_key: '0dff6a62-e976-4fd9-87dd-a2cd41995f53',
+        delivery_mode: 'web3forms',
+        updated_at: new Date().toISOString()
+      };
+      saveLocalDatabase(db);
+    }
+    return [db.contact_settings] as unknown as T;
+  }
+
+  if (upper.includes('UPDATE CONTACT_SETTINGS SET RECIPIENT_EMAIL = ?, WEB3FORMS_ACCESS_KEY = ?, DELIVERY_MODE = ?')) {
+    const [recipientEmail, web3formsAccessKey, deliveryMode] = params;
+    db.contact_settings = {
+      id: 1,
+      recipient_email: recipientEmail,
+      web3forms_access_key: web3formsAccessKey || '',
+      delivery_mode: deliveryMode || 'formsubmit',
+      updated_at: new Date().toISOString()
+    };
+    saveLocalDatabase(db);
+    return { affectedRows: 1 } as unknown as T;
   }
 
   // 8. AGGREGATES (COUNT / SUM)

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CartItem, PageRoute, DeliveryRegion, UserAccount, Order } from '../types';
-import { REGIONS_CONFIG, calculateRegionalOrderTotals } from '../utils/pricing';
+import { getRegionsConfig, calculateRegionalOrderTotals } from '../utils/pricing';
+import { PRODUCTS_DATA, getFormatLabel, getLocalizedProduct } from '../data/productsData';
 import { useLanguage } from '../context/LanguageContext';
 import { 
   X, 
@@ -45,6 +46,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const isEn = language === 'en';
+  const regionsConfig = getRegionsConfig(isEn);
 
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'checkout' | 'success'>('cart');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,7 +65,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
     selectedRegion
   );
 
-  const regionConfig = REGIONS_CONFIG[selectedRegion] || REGIONS_CONFIG.haiti;
+  const regionConfig = regionsConfig[selectedRegion] || regionsConfig.haiti;
 
   // Set default payment method based on region if not set
   const currentPayment = paymentMethod || regionConfig.paymentMethods[0];
@@ -185,7 +187,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
               <ShoppingBag className="w-5 h-5 text-white" />
               <h3 className="font-serif font-bold text-lg text-white">{t('cart.step_cart')}</h3>
             </div>
-            <button onClick={onClose} className="p-1 rounded-lg hover:bg-white/10 text-white cursor-pointer" aria-label={t('topbar.flag_en')}>
+            <button onClick={onClose} className="p-1 rounded-lg hover:bg-white/10 text-white cursor-pointer" aria-label={isEn ? 'Close' : 'Fermer'}>
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -207,7 +209,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
                       : 'bg-[#2A4833] text-white hover:text-white'
                   }`}
                 >
-                  {REGIONS_CONFIG[rId].flag} {rId === 'haiti' ? t('region.haiti').split(' ')[0] : rId === 'usa' ? 'USA' : t('region.dom_rep').split(' ')[0]}
+                  {regionsConfig[rId].flag} {rId === 'haiti' ? (isEn ? 'Haiti' : 'Haïti') : rId === 'usa' ? 'USA' : (isEn ? 'Dom. Rep.' : 'Rép. Dom.')}
                 </button>
               ))}
             </div>
@@ -262,12 +264,17 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
 
                   {/* Cart Items */}
                   <div className="space-y-2.5">
-                    {cartItems.map((item) => (
+                    {cartItems.map((item) => {
+                      const canonicalProduct = PRODUCTS_DATA.find((p) => p.id === item.productId);
+                      const displayTitle = canonicalProduct
+                        ? getLocalizedProduct(canonicalProduct, isEn).title
+                        : item.productTitle;
+                      return (
                       <div key={item.id} className="p-3 bg-stone-50 rounded-2xl border border-stone-200 flex gap-3 items-center">
-                        <img src={item.productImage} alt={item.productTitle} className="w-14 h-14 object-cover rounded-xl shrink-0" />
+                        <img src={item.productImage} alt={displayTitle} className="w-14 h-14 object-cover rounded-xl shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <h5 className="text-xs font-bold text-stone-900 truncate">{item.productTitle}</h5>
-                          <p className="text-[11px] text-[#431e0f] font-bold text-left">{t('cart.format_label')} {item.selectedFormat}</p>
+                          <h5 className="text-xs font-bold text-stone-900 truncate">{displayTitle}</h5>
+                          <p className="text-[11px] text-[#431e0f] font-bold text-left">{t('cart.format_label')} {getFormatLabel(item.selectedFormat, isEn)}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-xs font-extrabold text-stone-900">${(item.unitPriceUSD * item.quantity).toFixed(2)} USD</span>
                             {item.currency !== 'USD' && (
@@ -278,7 +285,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
-                          <button onClick={() => onRemoveItem(item.id)} className="text-stone-400 hover:text-red-600 p-1 cursor-pointer" title={t('topbar.flag_fr')}>
+                          <button onClick={() => onRemoveItem(item.id)} className="text-stone-400 hover:text-red-600 p-1 cursor-pointer" title={isEn ? 'Remove item' : "Supprimer l'article"}>
                             <Trash2 className="w-4 h-4" />
                           </button>
                           <div className="flex items-center border border-stone-300 rounded-lg bg-white overflow-hidden text-xs">
@@ -288,7 +295,8 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
                           </div>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   {/* Shipping & Delivery preview info */}
@@ -433,7 +441,7 @@ export const CartQuoteDrawer: React.FC<CartQuoteDrawerProps> = ({
               </div>
 
               <div className="flex justify-between text-stone-600">
-                <span>{t('cart.freight_label')} ({regionConfig.name}) :</span>
+                <span>{t('cart.freight_label')} ({regionConfig.name}){isEn ? ':' : ' :'}</span>
                 <span className="font-semibold text-stone-800">
                   {totals.shippingUSD === 0 ? (
                     <span className="text-white font-extrabold bg-[#2A4833] px-2.5 py-0.5 rounded border border-[#5B9B6E] shadow-xs">{t('cart.free_label')}</span>

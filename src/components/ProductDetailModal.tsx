@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Product, DeliveryRegion } from '../types';
-import { getRegionalPrice, REGIONS_CONFIG } from '../utils/pricing';
+import { getRegionalPrice, getRegionsConfig } from '../utils/pricing';
+import { getCategoryLabel, getFormatLabel } from '../data/productsData';
 import { useLanguage } from '../context/LanguageContext';
 import { ImageWithSkeleton } from './ImageWithSkeleton';
 import { 
@@ -56,7 +57,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const activeRegion = (selectedRegion as DeliveryRegion) || 'haiti';
   const regionalPrice = getRegionalPrice(product, selectedFormat, activeRegion);
-  const regionConfig = REGIONS_CONFIG[activeRegion] || REGIONS_CONFIG.haiti;
+  const regionsConfig = getRegionsConfig(isEn);
+  const regionConfig = regionsConfig[activeRegion] || regionsConfig.haiti;
   const isExport = product.formatsExport?.includes(selectedFormat);
 
   const handleAdd = () => {
@@ -92,7 +94,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-white hover:bg-stone-100 text-stone-700 hover:text-stone-950 shadow-md border border-stone-200 transition-colors cursor-pointer"
-          aria-label="Fermer la modal"
+          aria-label={isEn ? "Close modal" : "Fermer la modal"}
         >
           <X className="w-5 h-5" />
         </button>
@@ -104,7 +106,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div className="rounded-2xl overflow-hidden bg-gradient-to-b from-[#F7FAF7] via-[#F2F7F2] to-[#E8F2E8] border border-stone-200 w-full min-h-[300px] sm:min-h-[360px] flex items-center justify-center relative shadow-md group p-4">
               <ImageWithSkeleton
                 src={currentActiveImage}
-                alt={`${product.title} - Vue ${activeImageIndex + 1}`}
+                alt={`${product.title} - ${isEn ? 'View' : 'Vue'} ${activeImageIndex + 1}`}
                 containerClassName="w-full h-full max-h-[340px] flex items-center justify-center rounded-xl"
                 imgClassName="w-full h-full max-h-[340px] object-contain drop-shadow-md transition-all duration-300 group-hover:scale-105"
                 showShimmerBadge={true}
@@ -166,7 +168,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       >
                         <ImageWithSkeleton
                           src={imgUrl}
-                          alt={`Miniature ${idx + 1}`}
+                          alt={`${isEn ? 'Thumbnail' : 'Miniature'} ${idx + 1}`}
                           containerClassName="w-full h-full rounded-lg"
                           imgClassName="w-full h-full object-contain"
                         />
@@ -209,7 +211,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#1C3022] block">
-                  {product.category}
+                  {getCategoryLabel(product.category, isEn)}
                 </span>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2A4833] text-white border border-[#5B9B6E] shadow-xs">
                   <span>{regionConfig.flag}</span>
@@ -285,8 +287,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       const fmtPrice = getRegionalPrice(product, fmt, activeRegion);
                       const getFmtLabel = () => {
                         if (product.id === 'huile-de-ricin') {
-                          if (fmt.includes('2oz')) return '250 Gdes';
-                          if (fmt.includes('4oz')) return '500 Gdes';
+                          if (fmt.includes('2oz')) return isEn ? '250 HTG' : '250 Gdes';
+                          if (fmt.includes('4oz')) return isEn ? '500 HTG' : '500 Gdes';
                           if (fmt.toLowerCase().includes('galon') || fmt.toLowerCase().includes('gallon') || fmt.includes('128oz')) return '$70.00 USD';
                         }
                         if (product.formatPricing?.[fmt]?.priceHTG && activeRegion === 'haiti') {
@@ -305,7 +307,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                               : 'border-stone-200 bg-white hover:bg-stone-50'
                           }`}
                         >
-                          <div className={`font-bold text-xs truncate ${isSelected ? 'text-white' : 'text-[#1F2937]'}`}>{fmt}</div>
+                          <div className={`font-bold text-xs truncate ${isSelected ? 'text-white' : 'text-[#1F2937]'}`}>{getFormatLabel(fmt, isEn)}</div>
                           <div className={`text-[11px] font-extrabold mt-0.5 ${isSelected ? 'text-[#76BD43]' : 'text-[#1C3022]'}`}>
                             {getFmtLabel()}
                           </div>
@@ -326,8 +328,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     <span className="text-2xl font-black text-[#1C3022]">
                       {(() => {
                         if (product.id === 'huile-de-ricin') {
-                          if (selectedFormat.includes('2oz')) return '250 Gdes';
-                          if (selectedFormat.includes('4oz')) return '500 Gdes';
+                          if (selectedFormat.includes('2oz')) return isEn ? '250 HTG' : '250 Gdes';
+                          if (selectedFormat.includes('4oz')) return isEn ? '500 HTG' : '500 Gdes';
                           if (selectedFormat.toLowerCase().includes('galon') || selectedFormat.toLowerCase().includes('gallon') || selectedFormat.includes('128oz')) return '$70.00 USD';
                         }
                         if (product.formatPricing?.[selectedFormat]?.priceHTG && activeRegion === 'haiti') {
@@ -337,7 +339,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       })()}
                     </span>
                     <span className="text-xs font-bold text-[#7C3F1B]">
-                      ({selectedFormat})
+                      ({getFormatLabel(selectedFormat, isEn)})
                     </span>
                   </div>
                 </div>
@@ -359,13 +361,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <div className="p-3 rounded-xl bg-[#FDFBF7] border border-stone-200 space-y-1 text-left">
                     <div className="font-bold text-[#1C3022] flex items-center gap-1.5">
                       <span>🇭🇹</span>
-                      <span>Biwo Caracol (Haïti)</span>
+                      <span>{isEn ? 'Caracol Office (Haiti)' : 'Biwo Caracol (Haïti)'}</span>
                     </div>
                     <p className="text-[11px] text-stone-700 font-semibold">
-                      B6-39, Village Ekam, Caracol, Haïti
+                      {isEn ? 'B6-39, EKAM Village, Caracol, Haiti' : 'B6-39, Village Ekam, Caracol, Haïti'}
                     </p>
                     <p className="text-[11px] text-[#3D684A] font-bold">
-                      Tél : +509 3834-6371 / 3559-3385
+                      {isEn ? 'Tel:' : 'Tél :'} +509 3834-6371 / 3559-3385
                     </p>
                     <p className="text-[10px] text-stone-500">
                       panyenlokalsa@gmail.com
@@ -382,10 +384,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       7400 W Oakland Park Blvd, Unit 1125, Lauderhill, Florida 33319
                     </p>
                     <p className="text-[11px] text-[#3D684A] font-bold">
-                      Tél : 781-469-8708
+                      {isEn ? 'Tel:' : 'Tél :'} 781-469-8708
                     </p>
                     <p className="text-[10px] text-stone-500">
-                      Distribution USA & Diaspora
+                      {isEn ? 'USA & Diaspora Distribution' : 'Distribution USA & Diaspora'}
                     </p>
                   </div>
                 </div>
@@ -395,7 +397,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
                   href={`https://wa.me/50938346371?text=${encodeURIComponent(
-                    `Bonjour Panyen Lokal, je souhaite réserver ou commander le produit "${product.title}" (${selectedFormat}). Merci de m'indiquer la disponibilité pour retrait ou livraison.`
+                    isEn
+                      ? `Hello Panyen Lokal, I would like to reserve or order "${product.title}" (${getFormatLabel(selectedFormat, true)}). Please let me know availability for pickup or delivery.`
+                      : `Bonjour Panyen Lokal, je souhaite réserver ou commander le produit "${product.title}" (${selectedFormat}). Merci de m'indiquer la disponibilité pour retrait ou livraison.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

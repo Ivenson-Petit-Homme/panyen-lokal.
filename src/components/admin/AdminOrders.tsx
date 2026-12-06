@@ -11,12 +11,15 @@ import {
   Clock
 } from 'lucide-react';
 import { UserAccount, Order, OrderStatus } from '../../types';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface AdminOrdersProps {
   currentUser: UserAccount | null;
 }
 
 export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,7 +79,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Rechercher (N° commande, client...)"
+            placeholder={isEn ? "Search (Order #, client...)" : "Rechercher (N° commande, client...)"}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 border-none text-xs focus:ring-2 focus:ring-[#76BD43]"
@@ -85,7 +88,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
         <div className="flex items-center gap-2">
           <button className="flex items-center gap-1.5 px-3 py-2 bg-stone-50 text-stone-600 rounded-xl text-[11px] font-bold border border-stone-200 cursor-pointer">
             <Filter className="w-3.5 h-3.5" />
-            Filtrer par statut
+            {isEn ? 'Filter by status' : 'Filtrer par statut'}
           </button>
         </div>
       </div>
@@ -96,11 +99,11 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-stone-50 border-b border-stone-200 text-stone-500 font-bold uppercase tracking-wider">
-                <th className="px-6 py-4">Commande</th>
-                <th className="px-6 py-4">Client</th>
-                <th className="px-6 py-4">Région</th>
-                <th className="px-6 py-4">Montant</th>
-                <th className="px-6 py-4">Statut</th>
+                <th className="px-6 py-4">{isEn ? 'Order' : 'Commande'}</th>
+                <th className="px-6 py-4">{isEn ? 'Customer' : 'Client'}</th>
+                <th className="px-6 py-4">{isEn ? 'Region' : 'Région'}</th>
+                <th className="px-6 py-4">{isEn ? 'Amount' : 'Montant'}</th>
+                <th className="px-6 py-4">{isEn ? 'Status' : 'Statut'}</th>
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -134,11 +137,11 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
                         'bg-stone-100 text-stone-700'
                       }`}
                     >
-                      <option value="en_attente">Attente</option>
-                      <option value="en_preparation">Préparation</option>
-                      <option value="expedie">Expédié</option>
-                      <option value="livre">Livré</option>
-                      <option value="annule">Annulé</option>
+                      <option value="en_attente">{isEn ? 'Pending' : 'Attente'}</option>
+                      <option value="en_preparation">{isEn ? 'In Preparation' : 'Préparation'}</option>
+                      <option value="expedie">{isEn ? 'Shipped' : 'Expédié'}</option>
+                      <option value="livre">{isEn ? 'Delivered' : 'Livré'}</option>
+                      <option value="annule">{isEn ? 'Canceled' : 'Annulé'}</option>
                     </select>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -154,7 +157,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ currentUser }) => {
 
         {filteredOrders.length === 0 && (
           <div className="py-20 text-center text-stone-400">
-            Aucune commande trouvée.
+            {isEn ? 'No orders found.' : 'Aucune commande trouvée.'}
           </div>
         )}
       </div>

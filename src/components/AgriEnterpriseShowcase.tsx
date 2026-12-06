@@ -99,7 +99,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
         ? 'Building Haiti’s Largest Castor Plantation & Diverse Crops'
         : 'La Plus Grande Plantation de Ricin & Cultures Locales',
       desc: isEn
-        ? 'On our 100-hectare plantation and industrial site in Morne-à-Casse (Fort-Liberté, Nord-Est), we are building Haiti’s largest castor (maskriti) plantation alongside tamarind, corn, black beans, okra, cacao, and coffee.'
+        ? 'On our 100-hectare plantation and industrial site in Morne-à-Casse (Fort-Liberté, North-East), we are building Haiti’s largest castor (maskriti) plantation alongside tamarind, corn, black beans, okra, cacao, and coffee.'
         : 'Sur nos 100 hectares de terre et notre site industriel à Morne-à-Casse (Fort-Liberté, Nord-Est), nous développons la plus grande plantation de ricin (maskriti) du pays, accompagnée de tamarin, maïs, pois noir, gombo, cacao et café.',
       image: recolteTerrainImg,
       icon: Sprout,
@@ -153,7 +153,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
       num: '03',
       title: isEn ? 'Office Pickup or Export Shipping' : 'Retrait au Bureau ou Expédition Export',
       desc: isEn
-        ? 'Visit our office at Village Ekam (Caracol, Haiti), our Lauderhill office (Florida, USA), or schedule B2B freight from our Morne-à-Casse plant.'
+        ? 'Visit our office at EKAM Village (Caracol, Haiti), our Lauderhill office (Florida, USA), or schedule B2B freight from our Morne-à-Casse plant.'
         : "Passez à notre bureau du Village Ekam (Caracol, Haïti), à notre bureau de Lauderhill (Floride, USA) ou planifiez une expédition B2B depuis notre site industriel."
     }
   ];
@@ -209,8 +209,8 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
     },
     {
       crop: isEn ? 'Beekeeping (Siwo Myèl)' : 'Élevage Apicole (Siwo Myèl)',
-      source: isEn ? 'Panyen Lokal Apiaries · Nord-Est' : 'Ruchers Panyen Lokal · Nord-Est',
-      outlet: isEn ? 'Pure Honey Harvest & Tiz Vin de Miel Base' : 'Récolte Miel Pur & Base du Tiz Vin de Miel'
+      source: isEn ? 'Panyen Lokal Apiaries · North-East' : 'Ruchers Panyen Lokal · Nord-Est',
+      outlet: isEn ? 'Pure Honey Harvest & La Cerisière Honey Wine Base' : 'Récolte Miel Pur & Base du Tiz Vin de Miel'
     },
     {
       crop: isEn ? 'Tamarind (Tamaren)' : 'Tamarin (Tamaren)',
@@ -241,14 +241,14 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
       num: '02',
       title: isEn ? 'Plant Processing (100 Gal/Day)' : 'Usine Morne-à-Casse (100 gal/jour)',
       desc: isEn
-        ? 'Mechanical cold extraction of castor oil, honey fermentation for Tiz Vin de Miel, and Grand Tamar aging on site.'
+        ? 'Mechanical cold extraction of castor oil, honey fermentation for La Cerisière Honey Wine, and Grand Tamar aging on site.'
         : 'Pressage mécanique du ricin (100 gal/j), fermentation du siwo myèl pour le vin et élaboration Grand Tamar.'
     },
     {
       num: '03',
-      title: isEn ? 'Management & QC at Biwo Caracol' : 'Contrôle & Gestion au Biwo Caracol',
+      title: isEn ? 'Management & QC at Caracol Office' : 'Contrôle & Gestion au Biwo Caracol',
       desc: isEn
-        ? 'Administrative coordination, laboratory purity verification, and order allocation at Village Ekam, Caracol.'
+        ? 'Administrative coordination, laboratory purity verification, and order allocation at EKAM Village, Caracol.'
         : 'Gestion administrative, contrôle qualité laboratoire et coordination commerciale au Village Ekam, Caracol.'
     },
     {
@@ -264,15 +264,15 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
     {
       label: isEn ? 'Production & Agriculture' : 'Plantation 100 Ha & Usine',
       title: 'Morne-à-Casse, Fort-Liberté',
-      region: isEn ? 'Nord-Est Department, Haiti' : 'Département du Nord-Est, Haïti',
+      region: isEn ? 'North-East Department, Haiti' : 'Département du Nord-Est, Haïti',
       desc: isEn
         ? 'Home to our 100-hectare plantation (7 crops + beekeeping) and our industrial plant featuring the 100-gallon/day castor oil machine.'
         : "Site agricole de 100 hectares (7 cultures + élevage d'abeilles) et usine équipée de notre machine de 100 gallons d'huile de ricin par jour."
     },
     {
       label: isEn ? 'Haiti Corporate Office' : 'Bureau Administratif Haïti',
-      title: 'Biwo Caracol — Village Ekam',
-      region: 'B6-39, Village Ekam, Caracol, Haïti',
+      title: isEn ? 'Caracol Office — EKAM Village' : 'Biwo Caracol — Village Ekam',
+      region: isEn ? 'B6-39, EKAM Village, Caracol, Haiti' : 'B6-39, Village Ekam, Caracol, Haïti',
       desc: isEn
         ? 'Headquarters for administration, client reception, retail pickup, and commercial dispatch in Haiti. Tel: +509 3834-6371.'
         : 'Siège administratif, accueil des clients, retraits directs et coordination commerciale en Haïti. Tél : +509 3834-6371.'
@@ -306,10 +306,10 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
     },
     {
       q: isEn
-        ? 'What is the difference between your Morne-à-Casse site and Biwo Caracol?'
+        ? 'What is the difference between your Morne-à-Casse site and the Caracol Office?'
         : 'Quelle est la différence entre le site de Morne-à-Casse et le Biwo Caracol ?',
       a: isEn
-        ? 'Our 100-hectare plantation (castor, tamarind, corn, black beans, okra, cacao, coffee) and industrial processing plant are in Morne-à-Casse, Fort-Liberté. Our corporate administrative office (Biwo Caracol) is located at B6-39, Village Ekam, Caracol.'
+        ? 'Our 100-hectare plantation (castor, tamarind, corn, black beans, okra, cacao, coffee) and industrial processing plant are in Morne-à-Casse, Fort-Liberté. Our corporate administrative office (Caracol Office) is located at B6-39, EKAM Village, Caracol.'
         : 'Notre plantation de 100 hectares (maskriti, tamarin, maïs, pois noir, gombo, cacao, café) et notre usine industrielle se trouvent à Morne-à-Casse, Fort-Liberté. Notre bureau administratif et commercial (Biwo Caracol) est situé au B6-39, Village Ekam à Caracol.'
     },
     {
@@ -364,7 +364,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
 
                   <p className="text-base sm:text-[17px] text-stone-700 leading-relaxed max-w-2xl mb-0 text-justify">
                     {isEn
-                      ? 'Rooted in the Nord-Est department, our 100-hectare plantation and industrial plant are located in Morne-à-Casse (Fort-Liberté)—cultivating Haiti’s largest castor plantation alongside tamarind, corn, black beans, okra, cacao, and coffee—while our corporate office operates from Village Ekam in Caracol.'
+                      ? 'Rooted in the North-East department, our 100-hectare plantation and industrial plant are located in Morne-à-Casse (Fort-Liberté)—cultivating Haiti’s largest castor plantation alongside tamarind, corn, black beans, okra, cacao, and coffee—while our corporate office operates from EKAM Village in Caracol.'
                       : "Implantée dans le département du Nord-Est, notre exploitation de 100 hectares et notre unité industrielle se situent à Morne-à-Casse (Fort-Liberté) — pour bâtir la plus grande plantation de ricin d'Haïti avec tamarin, maïs, pois noir, gombo, cacao et café — tandis que notre bureau administratif vous accueille au Village Ekam à Caracol."}
                   </p>
                 </div>
@@ -398,7 +398,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
               <div className="lg:col-span-5 rounded-sm overflow-hidden border border-stone-200 min-h-[280px] lg:h-full">
                 <ImageWithSkeleton
                   src={usineExtImg}
-                  alt="Unité industrielle et plantation de Morne-à-Casse, Fort-Liberté"
+                  alt={isEn ? "Industrial facility and plantation in Morne-à-Casse, Fort-Liberté" : "Unité industrielle et plantation de Morne-à-Casse, Fort-Liberté"}
                   containerClassName="w-full h-full"
                   imgClassName="w-full h-full object-cover"
                 />
@@ -423,7 +423,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
 
             <StaggerItem className="px-4 py-4 lg:py-0">
               <span className="font-display text-4xl sm:text-5xl font-bold text-[#76BD43] block tabular-nums">
-                100 gal/j
+                {isEn ? '100 gal/day' : '100 gal/j'}
               </span>
               <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-stone-200 mt-2 block">
                 {isEn ? 'Castor Oil Extraction Machine' : 'Capacité Extraction Ricin / Jour'}
@@ -432,7 +432,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
 
             <StaggerItem className="px-4 py-4 lg:py-0">
               <span className="font-display text-4xl sm:text-5xl font-bold text-[#76BD43] block tabular-nums">
-                7 + Miel
+                {isEn ? '7 + Honey' : '7 + Miel'}
               </span>
               <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-stone-200 mt-2 block">
                 {isEn ? 'Crops & Own Apiculture' : 'Cultures & Élevage Apicole'}
@@ -757,7 +757,7 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
 
                 <div className="pt-4 border-t border-stone-200">
                   <a
-                    href="https://wa.me/50938346371?text=Bonjour%20Panyen%20Lokal,%20je%20souhaite%20des%20informations%20pour%20commander."
+                    href={`https://wa.me/50938346371?text=${encodeURIComponent(isEn ? 'Hello Panyen Lokal, I would like information to place an order.' : 'Bonjour Panyen Lokal, je souhaite des informations pour commander.')}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3D684A] hover:text-[#1C3022] transition-colors"

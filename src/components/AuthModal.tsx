@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserAccount, DeliveryRegion } from '../types';
-import { REGIONS_CONFIG } from '../utils/pricing';
+import { getRegionsConfig } from '../utils/pricing';
 import { useLanguage } from '../context/LanguageContext';
 import { motion } from 'motion/react';
 import { X, Lock, Mail, User, Phone, MapPin, ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
@@ -29,6 +29,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 }) => {
   const { language, t } = useLanguage();
   const isEn = language === 'en';
+  const regionsConfig = getRegionsConfig(isEn);
 
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [loading, setLoading] = useState(false);
@@ -109,7 +110,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           address: {
             street: streetAddress,
             city,
-            country: region === 'haiti' ? 'Haïti' : region === 'usa' ? 'USA' : 'Dominican Republic'
+            country: region === 'haiti' ? (isEn ? 'Haiti' : 'Haïti') : region === 'usa' ? 'USA' : 'Dominican Republic'
           }
         })
       });
@@ -194,8 +195,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="bg-stone-50 px-6 py-2.5 border-b border-stone-200 flex items-center justify-between text-xs">
           <span className="text-stone-600 font-medium">{t('auth.selected_region')}</span>
           <span className="font-bold text-[#1C3022] flex items-center gap-1.5">
-            <span>{REGIONS_CONFIG[region]?.flag}</span>
-            <span>{REGIONS_CONFIG[region]?.name}</span>
+            <span>{regionsConfig[region]?.flag}</span>
+            <span>{regionsConfig[region]?.name}</span>
           </span>
         </div>
 
@@ -247,7 +248,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="votre@email.com"
+                    placeholder={isEn ? "your@email.com" : "votre@email.com"}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                   />
                 </div>
@@ -304,7 +305,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Jean-Marc Dupont"
+                    placeholder={isEn ? "John Smith" : "Jean-Marc Dupont"}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                   />
                 </div>
@@ -320,7 +321,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="email@domaine.com"
+                    placeholder={isEn ? "email@domain.com" : "email@domaine.com"}
                     className="w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                   />
                 </div>
@@ -356,7 +357,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           : 'bg-stone-50 hover:bg-stone-100 text-stone-700 border-stone-200'
                       }`}
                     >
-                      <span className="text-base">{REGIONS_CONFIG[rId].flag}</span>
+                      <span className="text-base">{regionsConfig[rId].flag}</span>
                       <span className="truncate w-full">{rId === 'haiti' ? (isEn ? 'Haiti' : 'Haïti') : rId === 'usa' ? 'USA' : (isEn ? 'Dom. Rep.' : 'Rép. Dom.')}</span>
                     </button>
                   ))}
@@ -373,7 +374,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Ex: Cap-Haïtien / Miami / Saint-Domingue"
+                    placeholder={isEn ? "Ex: Cap-Haitien / Miami / Santo Domingo" : "Ex: Cap-Haïtien / Miami / Saint-Domingue"}
                     className="w-full p-2.5 rounded-xl border border-stone-200 focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                   />
                 </div>

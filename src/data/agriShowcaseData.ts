@@ -201,11 +201,11 @@ export const getServicesList = (isEn: boolean): ServiceData[] => [
     icon: Sprout,
     title: isEn ? "Agricultural Aggregation & Sourcing" : "Agrégation & Collecte Agricole Sécurisée",
     desc: isEn 
-      ? "Direct purchasing, quality grading, and harvest aggregation from our 100-hectare plantation and industrial plant in Morne-à-Casse, Fort-Liberté (Nord-Est)." 
+      ? "Direct purchasing, quality grading, and harvest aggregation from our 100-hectare plantation and industrial plant in Morne-à-Casse, Fort-Liberté (North-East)." 
       : "Achat direct, contrôle qualité et collecte des récoltes sur notre plantation de 100 hectares et notre unité industrielle à Morne-à-Casse, Fort-Liberté (Nord-Est).",
     badge: isEn ? "Supply Chain" : "Approvisionnement",
     image: recolteImg,
-    details: isEn ? "Morne-à-Casse (100 ha) • Bureau at Caracol" : "Morne-à-Casse (100 ha) • Bureau à Caracol"
+    details: isEn ? "Morne-à-Casse (100 ha) • Caracol Office" : "Morne-à-Casse (100 ha) • Bureau à Caracol"
   },
   {
     id: "service-conditionnement",
@@ -256,7 +256,7 @@ export const getFlagshipProducts = (isEn: boolean): FlagshipProductData[] => [
   },
   {
     id: 'tiz-vin-de-miel',
-    title: 'La Cerisière — Vin de Miel',
+    title: isEn ? 'La Cerisière — Honey Wine (Vin de Miel)' : 'La Cerisière — Vin de Miel',
     category: isEn ? 'Beekeeping & Terroir Wines' : 'Élevage Apicole & Vins de Terroir',
     desc: isEn 
       ? 'Cherry & morello maceration fermented from our own pure honey (siwo myèl) with spiced bitter orange notes.' 
@@ -329,10 +329,10 @@ export const getProcessSteps = (isEn: boolean): ProcessStepData[] => [
 export const getTerroirs = (isEn: boolean): TerroirData[] => [
   {
     id: 0,
-    region: isEn ? "Nord-Est (Morne-à-Casse, Fort-Liberté · Office: Caracol)" : "Nord-Est (Morne-à-Casse, Fort-Liberté · Bureau : Caracol)",
+    region: isEn ? "North-East (Morne-à-Casse, Fort-Liberté · Office: Caracol)" : "Nord-Est (Morne-à-Casse, Fort-Liberté · Bureau : Caracol)",
     title: isEn ? "100 Hectares · Plantation & Industrial Plant" : "100 Hectares · Plantation & Industrie",
     desc: isEn 
-      ? "Our 100-hectare plantation and industrial plant in Morne-à-Casse (Fort-Liberté) are building Haiti's largest castor plantation alongside tamarind, corn, black beans, okra, cacao, and coffee, supported by our office at Village Ekam in Caracol." 
+      ? "Our 100-hectare plantation and industrial plant in Morne-à-Casse (Fort-Liberté) are building Haiti's largest castor plantation alongside tamarind, corn, black beans, okra, cacao, and coffee, supported by our office at EKAM Village in Caracol." 
       : "Notre plantation de 100 hectares et notre unité industrielle à Morne-à-Casse (Fort-Liberté) développent la plus grande plantation de ricin d'Haïti avec tamarin, maïs, pois noir, gombo, cacao et café, appuyées par notre bureau au Village Ekam à Caracol.",
     products: isEn 
       ? ["Pure Haitian Castor Oil", "Bulk Export Castor (204L Drums)", "Extra Virgin Castor Oil"] 
@@ -348,7 +348,7 @@ export const getTerroirs = (isEn: boolean): TerroirData[] => [
       ? "Fertile forested canopy soils sheltering noble Criollo and Forastero cocoa varieties harvested under tree cover, alongside bitter orange groves." 
       : "Sols fertiles d'ombrage forestier abritant des variétés nobles de cacao Criollo et Forastero récoltées sous canopée, ainsi que des vergers d'oranges amères.",
     products: isEn 
-      ? ["Hot Chocolate 100% Natural", "Tiz Vin de Miel Mead", "Traceable Fermented Beans"] 
+      ? ["Hot Chocolate 100% Natural", "La Cerisière Honey Wine", "Traceable Fermented Beans"] 
       : ["Chocolat Chaud 100% Naturel", "Hydromel Tiz Vin de Miel", "Fèves Fermentées Traçables"],
     stats: isEn ? "220+ Farmers • Traditional Wood-Fired Roasting" : "220+ Planteurs • Torréfaction au Feu de Bois",
     image: champImg

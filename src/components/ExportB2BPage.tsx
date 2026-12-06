@@ -52,8 +52,8 @@ export const ExportB2BPage: React.FC<ExportB2BPageProps> = ({
     items: [
       { 
         productId: quoteProduct?.id || 'huile-de-ricin', 
-        productName: quoteProduct?.title || 'Huile de Ricin Pure', 
-        format: quoteFormat || 'Baril Export 54 Gallons', 
+        productName: quoteProduct?.title || (isEn ? 'Pure Haitian Castor Oil' : 'Huile de Ricin Pure'), 
+        format: quoteFormat || (isEn ? '54-Gallon Export Drum' : 'Baril Export 54 Gallons'), 
         quantity: 4 
       }
     ],
@@ -306,7 +306,7 @@ export const ExportB2BPage: React.FC<ExportB2BPageProps> = ({
                   <div className="pt-2 flex justify-between">
                     <span className="text-stone-600">{t('export.sim_summary_volume')}</span>
                     <span className="font-bold text-[#1F2937]">
-                      {(drumVolumeLiters + gallonCount * 3.78).toFixed(1)} Litres
+                      {(drumVolumeLiters + gallonCount * 3.78).toFixed(1)} {isEn ? 'Liters' : 'Litres'}
                     </span>
                   </div>
                   <div className="pt-2 flex justify-between">
@@ -407,7 +407,7 @@ export const ExportB2BPage: React.FC<ExportB2BPageProps> = ({
                       required
                       value={formData.contactPerson}
                       onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                      placeholder="Ex: Jean-Marc Dupont"
+                      placeholder={isEn ? "Ex: John Smith" : "Ex: Jean-Marc Dupont"}
                       className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                     />
                   </div>
@@ -421,7 +421,7 @@ export const ExportB2BPage: React.FC<ExportB2BPageProps> = ({
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="purchasing@your-company.com"
+                      placeholder={isEn ? "purchasing@your-company.com" : "achats@votre-entreprise.com"}
                       className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
                     />
                   </div>
@@ -467,7 +467,7 @@ export const ExportB2BPage: React.FC<ExportB2BPageProps> = ({
                       <option value="Pharmaceutique">{isEn ? "Pharmaceutical & Healthcare" : "Pharmaceutique & Santé"}</option>
                       <option value="Distribution Agroalimentaire">{isEn ? "Agri-food Distribution" : "Distribution Agroalimentaire"}</option>
                       <option value="Importateur">{isEn ? "Importer / General Wholesaler" : "Importateur / Grossiste Général"}</option>
-                      <option value="Autre">{isEn ? "Other Industry" : "Autre Industry"}</option>
+                      <option value="Autre">{isEn ? "Other Industry" : "Autre Secteur"}</option>
                     </select>
                   </div>
                 </div>

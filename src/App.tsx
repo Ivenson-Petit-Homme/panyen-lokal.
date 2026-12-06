@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { PageRoute, Product, CartItem, DeliveryRegion, UserAccount, Order } from './types';
-import { PRODUCTS_DATA } from './data/productsData';
+import { PRODUCTS_DATA, getLocalizedProduct } from './data/productsData';
+import { useLanguage, Language } from './context/LanguageContext';
 import bgMissionImg from './assets/images/MissionIM.jpg';
 import bgExportImg from './assets/images/EXPORT.jpg';
 import bgPartnershipImg from './assets/images/PARTENARIA.jpg';
@@ -13,7 +14,7 @@ if (typeof window !== 'undefined') {
     img.src = src;
   });
 }
-import { getRegionalPrice, REGIONS_CONFIG } from './utils/pricing';
+import { getRegionalPrice } from './utils/pricing';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HeroRicin } from './components/HeroRicin';
@@ -38,6 +39,7 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AdminOrders } from './components/admin/AdminOrders';
 import { AdminProducts } from './components/admin/AdminProducts';
 import { AdminQuotes } from './components/admin/AdminQuotes';
+import { AdminMessages } from './components/admin/AdminMessages';
 import { AdminUsers } from './components/admin/AdminUsers';
 
 const ROUTE_PATHS: Record<PageRoute, string> = {
@@ -52,44 +54,86 @@ const ROUTE_PATHS: Record<PageRoute, string> = {
   'admin': '/admin',
 };
 
-const ROUTE_SEO: Record<PageRoute, { title: string; description: string; noindex?: boolean }> = {
-  'home': {
-    title: 'Panyen Lokal – Huile de Ricin & Agro-Industrie Haïti',
-    description: 'Découvrez Panyen Lokal en Haïti : huile de ricin pure, Grand Tamar Cognac, La Cerisière Vin de Miel, chocolat pur cacao et export B2B.'
+const ROUTE_SEO: Record<Language, Record<PageRoute, { title: string; description: string; noindex?: boolean }>> = {
+  fr: {
+    'home': {
+      title: 'Panyen Lokal – Huile de Ricin & Agro-Industrie Haïti',
+      description: 'Découvrez Panyen Lokal en Haïti : huile de ricin pure, Grand Tamar Cognac, La Cerisière Vin de Miel, chocolat pur cacao et export B2B.'
+    },
+    'produits': {
+      title: 'Catalogue Produits Terroir – Panyen Lokal Haïti',
+      description: 'Commandez nos produits d’Haïti : Huile de Ricin Pure, Grand Tamar Cognac 43%, La Cerisière Vin de Miel et Chocolat Artisanal pur cacao.'
+    },
+    'product-detail': {
+      title: 'Détail Produit – Panyen Lokal Haïti',
+      description: 'Spécifications, origines et formats détail ou export des produits agro-industriels Panyen Lokal.'
+    },
+    'a-propos': {
+      title: 'À Propos & Impact Rural – Panyen Lokal Haïti',
+      description: 'Plantation de 100 hectares et usine à Morne-à-Casse (Fort-Liberté), bureau à Caracol : création d’emplois et souveraineté agricole en Haïti.'
+    },
+    'marches-export': {
+      title: 'Export B2B & Devis Pro – Panyen Lokal Haïti',
+      description: 'Importez nos produits agro-industriels d’Haïti en gros : fûts d’huile de ricin, caisses export et logistique vers les États-Unis et l’international.'
+    },
+    'partenariats': {
+      title: 'Partenariats & Coopératives – Panyen Lokal Haïti',
+      description: 'Collaborez avec Panyen Lokal pour le développement agricole, l’apiculture, la transformation locale et l’exportation internationale.'
+    },
+    'contact': {
+      title: 'Contact & Bureaux Haïti / USA – Panyen Lokal',
+      description: 'Contactez Panyen Lokal à Caracol (Village EKAM, Haïti), Morne-à-Casse (Fort-Liberté) ou Lauderhill, Floride (USA).'
+    },
+    'mon-compte': {
+      title: 'Mon Compte Client – Panyen Lokal',
+      description: 'Consultez vos commandes et paramètres de livraison avec Panyen Lokal.',
+      noindex: true
+    },
+    'admin': {
+      title: 'Administration – Panyen Lokal',
+      description: 'Portail de gestion interne Panyen Lokal.',
+      noindex: true
+    }
   },
-  'produits': {
-    title: 'Catalogue Produits Terroir – Panyen Lokal Haïti',
-    description: 'Commandez nos produits d’Haïti : Huile de Ricin Pure, Grand Tamar Cognac 43%, La Cerisière Vin de Miel et Chocolat Artisanal pur cacao.'
-  },
-  'product-detail': {
-    title: 'Détail Produit – Panyen Lokal Haïti',
-    description: 'Spécifications, origines et formats détail ou export des produits agro-industriels Panyen Lokal.'
-  },
-  'a-propos': {
-    title: 'À Propos & Impact Rural – Panyen Lokal Haïti',
-    description: 'Plantation de 100 hectares et usine à Morne-à-Casse (Fort-Liberté), bureau à Caracol : création d’emplois et souveraineté agricole en Haïti.'
-  },
-  'marches-export': {
-    title: 'Export B2B & Devis Pro – Panyen Lokal Haïti',
-    description: 'Importez nos produits agro-industriels d’Haïti en gros : fûts d’huile de ricin, caisses export et logistique vers les États-Unis et l’international.'
-  },
-  'partenariats': {
-    title: 'Partenariats & Coopératives – Panyen Lokal Haïti',
-    description: 'Collaborez avec Panyen Lokal pour le développement agricole, l’apiculture, la transformation locale et l’exportation internationale.'
-  },
-  'contact': {
-    title: 'Contact & Bureaux Haïti / USA – Panyen Lokal',
-    description: 'Contactez Panyen Lokal à Caracol (Village EKAM, Haïti), Morne-à-Casse (Fort-Liberté) ou Lauderhill, Floride (USA).'
-  },
-  'mon-compte': {
-    title: 'Mon Compte Client – Panyen Lokal',
-    description: 'Consultez vos commandes et paramètres de livraison avec Panyen Lokal.',
-    noindex: true
-  },
-  'admin': {
-    title: 'Administration – Panyen Lokal',
-    description: 'Portail de gestion interne Panyen Lokal.',
-    noindex: true
+  en: {
+    'home': {
+      title: 'Panyen Lokal – Pure Haitian Castor Oil & Agro-Industry',
+      description: 'Discover Panyen Lokal from Haiti: Pure Haitian Castor Oil, Grand Tamar Cognac, La Cerisière Honey Wine, Pure Cocoa Chocolate & B2B Export.'
+    },
+    'produits': {
+      title: 'Official Haitian Product Catalog – Panyen Lokal',
+      description: 'Shop Haitian agro-industrial products: Pure Castor Oil, Grand Tamar Cognac 43%, La Cerisière Honey Wine, and Artisanal Cocoa Chocolate.'
+    },
+    'product-detail': {
+      title: 'Product Details – Panyen Lokal Haiti',
+      description: 'Specifications, origins, and retail or export wholesale formats of Panyen Lokal Haitian agro-industrial products.'
+    },
+    'a-propos': {
+      title: 'Mission, Factory & Rural Impact – Panyen Lokal Haiti',
+      description: '100-hectare plantation and industrial plant in Morne-à-Casse (Fort-Liberté) and office in Caracol: job creation and agricultural sovereignty in Haiti.'
+    },
+    'marches-export': {
+      title: 'B2B Export & Wholesale Quotes – Panyen Lokal Haiti',
+      description: 'Import Haitian agro-industrial products in bulk: 54-gallon castor oil drums, export cases, and freight logistics to the USA and worldwide.'
+    },
+    'partenariats': {
+      title: 'Partnerships & Cooperatives – Panyen Lokal Haiti',
+      description: 'Partner with Panyen Lokal on sustainable agricultural development, beekeeping, domestic processing, and global export.'
+    },
+    'contact': {
+      title: 'Contact & Offices (Haiti / USA) – Panyen Lokal',
+      description: 'Contact Panyen Lokal in Caracol (EKAM Village, Haiti), Morne-à-Casse (Fort-Liberté), or Lauderhill, Florida (USA).'
+    },
+    'mon-compte': {
+      title: 'My Customer Account – Panyen Lokal',
+      description: 'View your orders and shipping preferences with Panyen Lokal.',
+      noindex: true
+    },
+    'admin': {
+      title: 'Administration – Panyen Lokal',
+      description: 'Panyen Lokal internal management portal.',
+      noindex: true
+    }
   }
 };
 
@@ -103,6 +147,8 @@ function getInitialRouteFromUrl(): PageRoute {
 }
 
 export default function App() {
+  const { language } = useLanguage();
+  const isEn = language === 'en';
   const [currentRoute, setCurrentRouteState] = useState<PageRoute>(getInitialRouteFromUrl);
   const [activeAdminTab, setActiveAdminTab] = useState<string>('dashboard');
   const [products, setProducts] = useState<Product[]>(PRODUCTS_DATA);
@@ -128,10 +174,12 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Update per-route document title, canonical URL, OpenGraph, and robots tag for Google Search Console
+  // Update per-route document title, html lang, canonical URL, OpenGraph, and robots tag
   useEffect(() => {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
-    const seo = ROUTE_SEO[currentRoute] || ROUTE_SEO.home;
+    document.documentElement.lang = language;
+    const seoMap = ROUTE_SEO[language] || ROUTE_SEO.fr;
+    const seo = seoMap[currentRoute] || seoMap.home;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
 
     document.title = seo.title;
@@ -161,7 +209,7 @@ export default function App() {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', canonicalUrl);
-  }, [currentRoute]);
+  }, [currentRoute, language]);
 
   // Fetch products from DB if available
   useEffect(() => {
@@ -267,8 +315,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentRoute]);
 
+  // Localize all products according to active language
+  const localizedProducts = useMemo(
+    () => products.map((p) => getLocalizedProduct(p, isEn)),
+    [products, isEn]
+  );
+
+  const localizedSelectedProduct = useMemo(
+    () => (selectedProduct ? getLocalizedProduct(selectedProduct, isEn) : null),
+    [selectedProduct, isEn]
+  );
+
   // Find flagship Ricin product
-  const ricinProduct = products.find((p) => p.id === 'huile-de-ricin') || products[0];
+  const ricinProduct = localizedProducts.find((p) => p.id === 'huile-de-ricin') || localizedProducts[0];
 
   // Open Auth Modal with custom notice
   const handleOpenAuthModal = (notice?: string) => {
@@ -375,7 +434,7 @@ export default function App() {
 
             {/* Official Product Catalog: 4 Flagship Products */}
             <FeaturedProducts
-              products={products}
+              products={localizedProducts}
               selectedRegion={selectedRegion}
               onAddToCart={handleAddToCart}
               onSelectProduct={setSelectedProduct}
@@ -405,7 +464,8 @@ export default function App() {
 
         {currentRoute === 'produits' && (
           <CatalogPage
-            products={products}
+            products={localizedProducts}
+            selectedRegion={selectedRegion}
             onAddToCart={handleAddToCart}
             onSelectProduct={setSelectedProduct}
             onRequestQuote={handleRequestQuote}
@@ -419,9 +479,9 @@ export default function App() {
 
         {currentRoute === 'marches-export' && (
           <ExportB2BPage
-            products={products}
+            products={localizedProducts}
             setCurrentRoute={setCurrentRoute}
-            quoteProduct={quoteProduct}
+            quoteProduct={quoteProduct ? getLocalizedProduct(quoteProduct, isEn) : null}
             quoteFormat={quoteFormat}
           />
         )}
@@ -456,6 +516,7 @@ export default function App() {
             {activeAdminTab === 'orders' && <AdminOrders currentUser={currentUser} />}
             {activeAdminTab === 'products' && <AdminProducts currentUser={currentUser} />}
             {activeAdminTab === 'quotes' && <AdminQuotes currentUser={currentUser} />}
+            {activeAdminTab === 'messages' && <AdminMessages currentUser={currentUser} />}
             {activeAdminTab === 'users' && <AdminUsers currentUser={currentUser} />}
           </AdminLayout>
         )}
@@ -468,7 +529,8 @@ export default function App() {
 
       {/* Detailed Product View Modal */}
       <ProductDetailModal
-        product={selectedProduct}
+        product={localizedSelectedProduct}
+        selectedRegion={selectedRegion}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
         onRequestQuote={handleRequestQuote}
@@ -498,6 +560,7 @@ export default function App() {
           setCurrentUser(user);
           setAuthModalOpen(false);
         }}
+        selectedRegion={selectedRegion}
         initialNotice={authNotice}
       />
 
@@ -505,7 +568,7 @@ export default function App() {
       <RegionSelectorModal
         isOpen={regionModalOpen}
         onClose={() => setRegionModalOpen(false)}
-        currentRegion={selectedRegion}
+        selectedRegion={selectedRegion}
         onSelectRegion={(region) => {
           setSelectedRegion(region);
           setRegionModalOpen(false);

@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { FadeInSection, StaggerContainer, StaggerItem } from './FadeInSection';
 import { motion } from 'motion/react';
 import bgHeader from '../assets/images/CONTACT.jpg';
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, MessageSquare } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, MessageSquare, AlertCircle, Loader2, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const ContactPage: React.FC = () => {
@@ -13,18 +13,143 @@ export const ContactPage: React.FC = () => {
 
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [referenceNumber, setReferenceNumber] = useState('');
+  const [lastSubmitted, setLastSubmitted] = useState<{ subject: string; message: string; name: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setErrorMessage('');
+
+    const snapshot = { ...formData };
+
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(snapshot)
       });
-    } catch {}
-    confetti({ particleCount: 60, spread: 60 });
-    setSubmitted(true);
+
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data?.success) {
+        if (res.status === 429) {
+          setErrorMessage(
+            isEn
+              ? 'Too many messages sent. Please try again in a few minutes.'
+              : 'Trop de messages envoyés. Veuillez réessayer dans quelques minutes.'
+          );
+        } else {
+          setErrorMessage(
+            data?.message ||
+              (isEn
+                ? 'Unable to send your message right now. Please check your details and try again.'
+                : 'Impossible d\'envoyer votre message pour le moment. Veuillez vérifier vos informations et réessayer.')
+          );
+        }
+        return;
+      }
+
+      // Client-side zero-password email forwarding (Web3Forms or FormSubmit)
+      if (!data.emailSent && data.deliveryConfig && data.reference) {
+        const cfg = data.deliveryConfig;
+        try {
+          let deliveredProvider: 'web3forms' | 'formsubmit' | null = null;
+
+          if (cfg.mode === 'web3forms' && cfg.web3formsAccessKey) {
+            const wRes = await fetch('https://api.web3forms.com/submit', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                access_key: cfg.web3formsAccessKey,
+                from_name: 'PANYEN LOKAL',
+                name: snapshot.name,
+                email: snapshot.email,
+                replyto: snapshot.email,
+                subject: `[PANYEN LOKAL] ${snapshot.subject} (${data.reference})`,
+                message: `Référence: ${data.reference}\nNom: ${snapshot.name}\nEmail: ${snapshot.email}\n\n${snapshot.message}`
+              })
+            });
+            const wData = await wRes.json().catch(() => null);
+            if (wRes.ok && wData?.success) {
+              deliveredProvider = 'web3forms';
+            }
+          } else {
+            const targetEmail = cfg.recipientEmail || COMPANY_INFO.email;
+            const fsRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                name: snapshot.name,
+                email: snapshot.email,
+                _replyto: snapshot.email,
+                _subject: `[PANYEN LOKAL] ${snapshot.subject} (${data.reference})`,
+                message: snapshot.message,
+                _captcha: 'false',
+                _template: 'table'
+              })
+            });
+            const fsData = await fsRes.json().catch(() => null);
+            if (fsRes.ok && (fsData?.success === 'true' || fsData?.success === true)) {
+              deliveredProvider = 'formsubmit';
+            }
+          }
+
+          if (deliveredProvider && data.deliveryToken) {
+            await fetch(`/api/contact/${encodeURIComponent(data.reference)}/delivered`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                deliveryToken: data.deliveryToken,
+                provider: deliveredProvider
+              })
+            }).catch(() => {});
+          }
+        } catch {
+          // Message is already safely persisted in Admin Inbox
+        }
+      }
+
+      setReferenceNumber(data.reference || '');
+      setLastSubmitted({
+        name: snapshot.name,
+        subject: snapshot.subject,
+        message: snapshot.message
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      confetti({ particleCount: 60, spread: 60 });
+      setSubmitted(true);
+    } catch {
+      setErrorMessage(
+        isEn
+          ? 'Network error while sending your message. Please try again.'
+          : 'Erreur réseau lors de l\'envoi de votre message. Veuillez réessayer.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSubmitted(false);
+    setErrorMessage('');
+    setReferenceNumber('');
+    setLastSubmitted(null);
   };
 
   return (
@@ -85,16 +210,16 @@ export const ContactPage: React.FC = () => {
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#3D684A] block">
                       {isEn ? 'Haiti — Corporate Office' : 'Haïti — Bureau Administratif'}
                     </span>
-                    <strong className="block text-[#1C3022] text-sm">Biwo Caracol — PANYEN LOKAL</strong>
+                    <strong className="block text-[#1C3022] text-sm">{isEn ? 'Caracol Office — PANYEN LOKAL' : 'Biwo Caracol — PANYEN LOKAL'}</strong>
                     <div className="flex items-start gap-2 pt-1">
                       <MapPin className="w-4 h-4 text-[#3D684A] shrink-0 mt-0.5" />
-                      <span>{COMPANY_INFO.addressHaiti}</span>
+                      <span>{isEn ? 'B6-39, EKAM Village, Caracol, Haiti' : COMPANY_INFO.addressHaiti}</span>
                     </div>
                     <div className="flex items-start gap-2 pt-0.5">
                       <MapPin className="w-4 h-4 text-[#76BD43] shrink-0 mt-0.5" />
                       <span className="text-xs text-stone-600">
                         {isEn
-                          ? 'Plantation (100 ha) & Industrial Plant: Morne-à-Casse, Fort-Liberté (Nord-Est)'
+                          ? 'Plantation (100 ha) & Industrial Plant: Morne-à-Casse, Fort-Liberté (North-East)'
                           : 'Plantation (100 ha) & Usine Industrielle : Morne-à-Casse, Fort-Liberté (Nord-Est)'}
                       </span>
                     </div>
@@ -116,7 +241,7 @@ export const ContactPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-2 pt-0.5">
                       <Phone className="w-4 h-4 text-[#3D684A] shrink-0" />
-                      <span>Tél : <a href="tel:7814698708" className="hover:underline font-bold text-[#1C3022]">781-469-8708</a></span>
+                      <span>{isEn ? 'Tel:' : 'Tél :'} <a href="tel:7814698708" className="hover:underline font-bold text-[#1C3022]">781-469-8708</a></span>
                     </div>
                   </div>
 
@@ -164,23 +289,61 @@ export const ContactPage: React.FC = () => {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="p-8 bg-stone-50 rounded-2xl border border-[#5B9B6E] text-center space-y-3"
+                    className="p-8 bg-stone-50 rounded-2xl border border-[#5B9B6E] text-center space-y-4"
                   >
                     <CheckCircle2 className="w-10 h-10 text-[#1C3022] mx-auto" />
-                    <h4 className="text-lg font-bold text-[#1F2937]">{t('contact.success_title')}</h4>
-                    <p className="text-xs text-stone-600">{t('contact.success_desc')}</p>
+                    <div className="space-y-2">
+                      <h4 className="text-lg font-bold text-[#1F2937]">{t('contact.success_title')}</h4>
+                      {referenceNumber && (
+                        <div className="inline-block px-3 py-1 rounded-full bg-[#2A4833] text-white text-[11px] font-bold tracking-wider">
+                          {isEn ? 'Ref:' : 'Réf :'} {referenceNumber}
+                        </div>
+                      )}
+                      <p className="text-xs text-stone-600 max-w-md mx-auto">{t('contact.success_desc')}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        className="px-4 py-2.5 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs flex items-center gap-2 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>{isEn ? 'Send another message' : 'Envoyer un autre message'}</span>
+                      </button>
+                      <a
+                        href={`mailto:${COMPANY_INFO.email}${
+                          lastSubmitted
+                            ? `?subject=${encodeURIComponent(lastSubmitted.subject)}&body=${encodeURIComponent(
+                                `${lastSubmitted.message}\n\n— ${lastSubmitted.name}`
+                              )}`
+                            : ''
+                        }`}
+                        className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs flex items-center gap-2"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>{isEn ? 'Open Email App' : 'Ouvrir l\'application e-mail'}</span>
+                      </a>
+                    </div>
                   </motion.div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {errorMessage && (
+                      <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{errorMessage}</span>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="text-xs font-bold text-stone-700 block mb-1">{t('contact.field_name')}</label>
                         <input
                           type="text"
                           required
+                          maxLength={120}
+                          disabled={isSubmitting}
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                          className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                           placeholder={t('partners.field_name_placeholder')}
                         />
                       </div>
@@ -189,10 +352,12 @@ export const ContactPage: React.FC = () => {
                         <input
                           type="email"
                           required
+                          maxLength={160}
+                          disabled={isSubmitting}
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
-                          placeholder="votre@email.com"
+                          className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
+                          placeholder={isEn ? "your@email.com" : "votre@email.com"}
                         />
                       </div>
                     </div>
@@ -201,9 +366,11 @@ export const ContactPage: React.FC = () => {
                       <input
                         type="text"
                         required
+                        maxLength={200}
+                        disabled={isSubmitting}
                         value={formData.subject}
                         onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                        className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                         placeholder={t('contact.field_subject')}
                       />
                     </div>
@@ -212,20 +379,31 @@ export const ContactPage: React.FC = () => {
                       <textarea
                         rows={5}
                         required
+                        maxLength={5000}
+                        disabled={isSubmitting}
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                        className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                         placeholder={t('contact.field_message')}
                       ></textarea>
                     </div>
                     <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileHover={isSubmitting ? undefined : { scale: 1.02 }}
+                      whileTap={isSubmitting ? undefined : { scale: 0.98 }}
                       type="submit"
-                      className="px-6 py-3 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs shadow border border-[#5B9B6E] flex items-center justify-center gap-2 cursor-pointer"
+                      disabled={isSubmitting}
+                      className="px-6 py-3 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs shadow border border-[#5B9B6E] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      <Send className="w-4 h-4 text-white" />
-                      <span>{t('contact.send_btn')}</span>
+                      {isSubmitting ? (
+                        <Loader2 className="w-4 h-4 text-white animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4 text-white" />
+                      )}
+                      <span>
+                        {isSubmitting
+                          ? (isEn ? 'Sending...' : 'Envoi en cours...')
+                          : t('contact.send_btn')}
+                      </span>
                     </motion.button>
                   </form>
                 )}

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { translations, TranslationKey, Language } from '../utils/translations';
+export type { Language, TranslationKey };
 
 interface LanguageContextType {
   language: Language;
