@@ -6,7 +6,6 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import bcrypt from 'bcryptjs';
 import multer from 'multer';
-import nodemailer from 'nodemailer';
 import { query } from './src/lib/db.js';
 
 dotenv.config();
@@ -431,9 +430,7 @@ function escapeEmailHtml(value: string): string {
 }
 
 function isEmailProviderConfigured(): boolean {
-  const hasSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
-  const hasResend = Boolean(process.env.RESEND_API_KEY?.trim());
-  return hasSmtp || hasResend;
+  return Boolean(process.env.RESEND_API_KEY?.trim());
 }
 
 async function getStoredContactSettings(): Promise<{
@@ -518,34 +515,6 @@ async function sendContactNotificationEmail(payload: {
     '',
     payload.message
   ].join('\n');
-
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-
-  if (smtpUser && smtpPass) {
-    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-    const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass
-      }
-    });
-
-    await transporter.sendMail({
-      from: `"PANYEN LOKAL" <${smtpUser}>`,
-      to: recipient,
-      replyTo: `"${safeName.replace(/"/g, '')}" <${safeSenderEmail}>`,
-      subject: `[PANYEN LOKAL] ${safeSubject} (${payload.reference})`,
-      text: textBody,
-      html: htmlBody
-    });
-
-    return { sent: true, provider: 'smtp' };
-  }
 
   const resendKey = process.env.RESEND_API_KEY?.trim();
   if (resendKey) {

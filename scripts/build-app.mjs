@@ -1,10 +1,14 @@
-import { build as viteBuild } from 'vite';
+import { execFileSync } from 'node:child_process';
 import * as esbuild from 'esbuild';
 
 async function runBuild() {
   try {
     console.log('[build-app] Step 1/3: Building Vite frontend...');
-    await viteBuild();
+    execFileSync(
+      process.execPath,
+      ['--input-type=module', '-e', "import { build } from 'vite'; await build();"],
+      { stdio: 'inherit' }
+    );
   } catch (err) {
     console.error('[build-app] FAILED at Step 1 (vite build):', err?.message || err);
     process.exit(1);
@@ -12,7 +16,7 @@ async function runBuild() {
 
   try {
     console.log('[build-app] Step 2/3: Generating static SEO routes...');
-    await import('./prerender-seo.mjs');
+    execFileSync(process.execPath, ['scripts/prerender-seo.mjs'], { stdio: 'inherit' });
   } catch (err) {
     console.error('[build-app] FAILED at Step 2 (prerender-seo):', err?.message || err);
     process.exit(1);
@@ -26,7 +30,7 @@ async function runBuild() {
       platform: 'node',
       format: 'cjs',
       packages: 'external',
-      sourcemap: true,
+      sourcemap: false,
       outfile: 'dist/server.cjs'
     });
     console.log('[build-app] Build completed successfully -> dist/server.cjs');
