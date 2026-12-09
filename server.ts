@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import bcrypt from 'bcryptjs';
@@ -414,140 +413,8 @@ app.post('/api/b2b-quote', async (req, res) => {
 
 // Contact Rate Limiter (5 messages per 10 minutes per IP)
 const contactRateLimiter = new Map<string, { count: number; resetAt: number }>();
-const contactDeliveryTokens = new Map<string, { token: string; expiresAt: number }>();
 
-function sanitizeHeaderValue(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
-}
-
-function escapeEmailHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function isEmailProviderConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
-}
-
-async function getStoredContactSettings(): Promise<{
-  recipientEmail: string;
-  web3formsAccessKey: string;
-  deliveryMode: 'formsubmit' | 'web3forms';
-}> {
-  const envRecipient =
-    process.env.CONTACT_RECIPIENT_EMAIL?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    'panyenlokalsa@gmail.com';
-  const defaultPublicWeb3Key = '0dff6a62-e976-4fd9-87dd-a2cd41995f53';
-  const envWeb3Key = process.env.WEB3FORMS_ACCESS_KEY?.trim() || defaultPublicWeb3Key;
-
-  try {
-    const rows = await query<any[]>('SELECT * FROM contact_settings WHERE id = 1');
-    if (rows && rows.length > 0) {
-      const row = rows[0];
-      const key = (row.web3forms_access_key || envWeb3Key || '').trim();
-      const mode: 'formsubmit' | 'web3forms' =
-        row.delivery_mode === 'formsubmit' && !row.web3forms_access_key ? 'formsubmit' : (key ? 'web3forms' : 'formsubmit');
-      return {
-        recipientEmail: (row.recipient_email || envRecipient).trim(),
-        web3formsAccessKey: key,
-        deliveryMode: mode
-      };
-    }
-  } catch {
-    // Fallback to defaults if table doesn't exist yet
-  }
-
-  return {
-    recipientEmail: envRecipient,
-    web3formsAccessKey: envWeb3Key,
-    deliveryMode: envWeb3Key ? 'web3forms' : 'formsubmit'
-  };
-}
-
-function getContactRecipientEmail(): string {
-  return (
-    process.env.CONTACT_RECIPIENT_EMAIL?.trim() ||
-    process.env.SMTP_USER?.trim() ||
-    'panyenlokalsa@gmail.com'
-  );
-}
-
-async function sendContactNotificationEmail(payload: {
-  reference: string;
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-}): Promise<{ sent: boolean; provider: string }> {
-  const recipient = getContactRecipientEmail();
-  const safeName = sanitizeHeaderValue(payload.name);
-  const safeSenderEmail = sanitizeHeaderValue(payload.email);
-  const safeSubject = sanitizeHeaderValue(payload.subject);
-
-  const htmlBody = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1C3022; color: #ffffff; padding: 20px 24px;">
-        <h2 style="margin: 0; font-size: 18px;">PANYEN LOKAL — Nouveau Message de Contact</h2>
-        <p style="margin: 6px 0 0; font-size: 12px; color: #76BD43;">Référence : ${escapeEmailHtml(payload.reference)}</p>
-      </div>
-      <div style="padding: 24px; background: #ffffff; color: #1f2937;">
-        <p style="margin: 0 0 12px;"><strong>Nom :</strong> ${escapeEmailHtml(safeName)}</p>
-        <p style="margin: 0 0 12px;"><strong>Email :</strong> <a href="mailto:${escapeEmailHtml(safeSenderEmail)}">${escapeEmailHtml(safeSenderEmail)}</a></p>
-        <p style="margin: 0 0 16px;"><strong>Objet :</strong> ${escapeEmailHtml(safeSubject)}</p>
-        <div style="padding: 16px; background: #F6F7F5; border-left: 4px solid #76BD43; border-radius: 6px; white-space: pre-wrap;">${escapeEmailHtml(payload.message)}</div>
-      </div>
-      <div style="padding: 14px 24px; background: #f9fafb; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb;">
-        Répondez directement à cet e-mail pour contacter ${escapeEmailHtml(safeName)} (${escapeEmailHtml(safeSenderEmail)}).
-      </div>
-    </div>
-  `;
-
-  const textBody = [
-    `PANYEN LOKAL — Nouveau Message de Contact (${payload.reference})`,
-    `Nom : ${safeName}`,
-    `Email : ${safeSenderEmail}`,
-    `Objet : ${safeSubject}`,
-    '',
-    payload.message
-  ].join('\n');
-
-  const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (resendKey) {
-    const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
-    const toList = recipient.split(',').map((e) => e.trim()).filter(Boolean);
-    const resp = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: `PANYEN LOKAL <${fromEmail}>`,
-        to: toList,
-        reply_to: safeSenderEmail,
-        subject: `[PANYEN LOKAL] ${safeSubject} (${payload.reference})`,
-        html: htmlBody,
-        text: textBody
-      })
-    });
-
-    if (!resp.ok) {
-      const errText = await resp.text().catch(() => 'Resend API error');
-      throw new Error(errText);
-    }
-
-    return { sent: true, provider: 'resend' };
-  }
-
-  return { sent: false, provider: 'none' };
-}
-
-// Contact Endpoint
+// Contact Endpoint — stores message directly for Admin inbox
 app.post('/api/contact', async (req, res) => {
   const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || 'unknown';
   const now = Date.now();
@@ -592,89 +459,26 @@ app.post('/api/contact', async (req, res) => {
   }
 
   const reference = `PL-MSG-${Date.now().toString().slice(-6)}`;
-  const contactSettings = await getStoredContactSettings();
-  let emailSent = false;
-  let emailProvider = 'none';
-
-  try {
-    const delivery = await sendContactNotificationEmail({
-      reference,
-      name: rawName,
-      email: rawEmail,
-      subject: rawSubject,
-      message: rawMessage
-    });
-    emailSent = delivery.sent;
-    emailProvider = delivery.provider;
-  } catch (err: any) {
-    console.error('Contact email delivery error:', err?.message || err);
-  }
 
   try {
     await query(
       `INSERT INTO contact_messages (reference_number, name, email, subject, message, email_sent, email_provider)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [reference, rawName, rawEmail.toLowerCase(), rawSubject, rawMessage, emailSent ? 1 : 0, emailProvider]
+      [reference, rawName, rawEmail.toLowerCase(), rawSubject, rawMessage, 0, 'admin']
     );
   } catch (dbErr: any) {
     console.error('Contact message persistence error:', dbErr?.message || dbErr);
-  }
-
-  let deliveryToken = '';
-  if (!emailSent) {
-    deliveryToken = crypto.randomBytes(16).toString('hex');
-    contactDeliveryTokens.set(reference, {
-      token: deliveryToken,
-      expiresAt: Date.now() + 5 * 60 * 1000
+    return res.status(500).json({
+      success: false,
+      message: 'Erreur lors de l\'enregistrement du message.'
     });
   }
 
   res.json({
     success: true,
     reference,
-    emailSent,
-    deliveryToken,
-    deliveryConfig: emailSent
-      ? null
-      : {
-          mode: contactSettings.deliveryMode,
-          web3formsAccessKey:
-            contactSettings.deliveryMode === 'web3forms' ? contactSettings.web3formsAccessKey : '',
-          recipientEmail: contactSettings.recipientEmail
-        },
     message: 'Merci pour votre message. L\'équipe PANYEN LOKAL vous répondra dans les plus brefs délais.'
   });
-});
-
-// One-time confirmation when browser completes Web3Forms / FormSubmit email forwarding
-app.post('/api/contact/:reference/delivered', async (req, res) => {
-  const { reference } = req.params;
-  const token = typeof req.body?.deliveryToken === 'string' ? req.body.deliveryToken : '';
-  const provider =
-    req.body?.provider === 'web3forms' || req.body?.provider === 'formsubmit'
-      ? req.body.provider
-      : null;
-
-  if (!provider || !token) {
-    return res.status(400).json({ success: false });
-  }
-
-  const stored = contactDeliveryTokens.get(reference);
-  if (!stored || stored.expiresAt < Date.now() || stored.token !== token) {
-    return res.status(403).json({ success: false });
-  }
-
-  contactDeliveryTokens.delete(reference);
-
-  try {
-    await query(
-      'UPDATE contact_messages SET email_sent = ?, email_provider = ? WHERE reference_number = ?',
-      [1, provider, reference]
-    );
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ success: false });
-  }
 });
 
 // ---------------------------------------------------------
@@ -737,63 +541,9 @@ app.get('/api/admin/quotes', isAdmin, async (req, res) => {
 app.get('/api/admin/messages', isAdmin, async (req, res) => {
   try {
     const messages = await query<any[]>('SELECT * FROM contact_messages ORDER BY created_at DESC');
-    const settings = await getStoredContactSettings();
-    res.json({
-      success: true,
-      messages,
-      settings,
-      emailConfigured:
-        isEmailProviderConfigured() ||
-        settings.deliveryMode === 'formsubmit' ||
-        (settings.deliveryMode === 'web3forms' && Boolean(settings.web3formsAccessKey)),
-      recipientEmail: settings.recipientEmail
-    });
+    res.json({ success: true, messages });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Erreur lors de la récupération des messages.' });
-  }
-});
-
-// Update Contact Email Settings (Admin)
-app.put('/api/admin/contact-settings', isAdmin, async (req, res) => {
-  const rawEmail = typeof req.body?.recipientEmail === 'string' ? req.body.recipientEmail.trim() : '';
-  const rawKey = typeof req.body?.web3formsAccessKey === 'string' ? req.body.web3formsAccessKey.trim() : '';
-  const deliveryMode = req.body?.deliveryMode === 'web3forms' ? 'web3forms' : 'formsubmit';
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!rawEmail || !emailRegex.test(rawEmail) || rawEmail.length > 160) {
-    return res.status(400).json({
-      success: false,
-      message: 'Adresse e-mail de destination invalide.'
-    });
-  }
-
-  if (deliveryMode === 'web3forms' && (!rawKey || !/^[a-zA-Z0-9_-]{8,100}$/.test(rawKey))) {
-    return res.status(400).json({
-      success: false,
-      message: 'Clé Web3Forms invalide.'
-    });
-  }
-
-  if (rawKey && !/^[a-zA-Z0-9_-]{8,100}$/.test(rawKey)) {
-    return res.status(400).json({
-      success: false,
-      message: 'Format de clé Web3Forms invalide.'
-    });
-  }
-
-  try {
-    await query(
-      'UPDATE contact_settings SET recipient_email = ?, web3forms_access_key = ?, delivery_mode = ?, updated_at = ? WHERE id = 1',
-      [rawEmail.toLowerCase(), rawKey, deliveryMode, new Date().toISOString()]
-    );
-    const updated = await getStoredContactSettings();
-    res.json({
-      success: true,
-      settings: updated,
-      message: 'Paramètres de réception e-mail mis à jour.'
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, message: 'Erreur lors de la mise à jour des paramètres.' });
   }
 });
 

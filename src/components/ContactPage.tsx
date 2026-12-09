@@ -16,7 +16,6 @@ export const ContactPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
-  const [lastSubmitted, setLastSubmitted] = useState<{ subject: string; message: string; name: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,78 +58,7 @@ export const ContactPage: React.FC = () => {
         return;
       }
 
-      // Client-side zero-password email forwarding (Web3Forms or FormSubmit)
-      if (!data.emailSent && data.deliveryConfig && data.reference) {
-        const cfg = data.deliveryConfig;
-        try {
-          let deliveredProvider: 'web3forms' | 'formsubmit' | null = null;
-
-          if (cfg.mode === 'web3forms' && cfg.web3formsAccessKey) {
-            const wRes = await fetch('https://api.web3forms.com/submit', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify({
-                access_key: cfg.web3formsAccessKey,
-                from_name: 'PANYEN LOKAL',
-                name: snapshot.name,
-                email: snapshot.email,
-                replyto: snapshot.email,
-                subject: `[PANYEN LOKAL] ${snapshot.subject} (${data.reference})`,
-                message: `Référence: ${data.reference}\nNom: ${snapshot.name}\nEmail: ${snapshot.email}\n\n${snapshot.message}`
-              })
-            });
-            const wData = await wRes.json().catch(() => null);
-            if (wRes.ok && wData?.success) {
-              deliveredProvider = 'web3forms';
-            }
-          } else {
-            const targetEmail = cfg.recipientEmail || COMPANY_INFO.email;
-            const fsRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-              },
-              body: JSON.stringify({
-                name: snapshot.name,
-                email: snapshot.email,
-                _replyto: snapshot.email,
-                _subject: `[PANYEN LOKAL] ${snapshot.subject} (${data.reference})`,
-                message: snapshot.message,
-                _captcha: 'false',
-                _template: 'table'
-              })
-            });
-            const fsData = await fsRes.json().catch(() => null);
-            if (fsRes.ok && (fsData?.success === 'true' || fsData?.success === true)) {
-              deliveredProvider = 'formsubmit';
-            }
-          }
-
-          if (deliveredProvider && data.deliveryToken) {
-            await fetch(`/api/contact/${encodeURIComponent(data.reference)}/delivered`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                deliveryToken: data.deliveryToken,
-                provider: deliveredProvider
-              })
-            }).catch(() => {});
-          }
-        } catch {
-          // Message is already safely persisted in Admin Inbox
-        }
-      }
-
       setReferenceNumber(data.reference || '');
-      setLastSubmitted({
-        name: snapshot.name,
-        subject: snapshot.subject,
-        message: snapshot.message
-      });
       setFormData({ name: '', email: '', subject: '', message: '' });
       confetti({ particleCount: 60, spread: 60 });
       setSubmitted(true);
@@ -149,7 +77,6 @@ export const ContactPage: React.FC = () => {
     setSubmitted(false);
     setErrorMessage('');
     setReferenceNumber('');
-    setLastSubmitted(null);
   };
 
   return (
@@ -310,19 +237,6 @@ export const ContactPage: React.FC = () => {
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>{isEn ? 'Send another message' : 'Envoyer un autre message'}</span>
                       </button>
-                      <a
-                        href={`mailto:${COMPANY_INFO.email}${
-                          lastSubmitted
-                            ? `?subject=${encodeURIComponent(lastSubmitted.subject)}&body=${encodeURIComponent(
-                                `${lastSubmitted.message}\n\n— ${lastSubmitted.name}`
-                              )}`
-                            : ''
-                        }`}
-                        className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 font-bold text-xs flex items-center gap-2"
-                      >
-                        <Mail className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Open Email App' : 'Ouvrir l\'application e-mail'}</span>
-                      </a>
                     </div>
                   </motion.div>
                 ) : (
