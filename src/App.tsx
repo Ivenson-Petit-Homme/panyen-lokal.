@@ -512,6 +512,7 @@ export default function App() {
             setCurrentRoute={setCurrentRoute}
             activeTab={activeAdminTab}
             setActiveTab={setActiveAdminTab}
+            currentUser={currentUser}
           >
             {activeAdminTab === 'dashboard' && <AdminDashboard currentUser={currentUser} />}
             {activeAdminTab === 'orders' && <AdminOrders currentUser={currentUser} />}

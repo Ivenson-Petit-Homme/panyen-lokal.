@@ -8,18 +8,6 @@ import {
   Package,
   AlertTriangle
 } from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie
-} from 'recharts';
 import { UserAccount } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -33,6 +21,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
   const [stats, setStats] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -63,7 +52,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
     </div>
   );
 
-  const COLORS = ['#1C3022', '#1C3022', '#E59500', '#F4A261', '#E76F51'];
+  const COLORS = ['#1C3022', '#2A4833', '#E59500', '#F4A261', '#E76F51'];
+  const salesData: Array<{ name: string; sales: number }> = Array.isArray(analytics?.salesData)
+    ? analytics.salesData
+    : [];
+  const rawMaxSales = salesData.reduce((max, item) => Math.max(max, Number(item.sales) || 0), 0);
+  const chartMax = rawMaxSales > 0 ? Math.ceil(rawMaxSales / 4) * 4 : 4;
+  const yTicks = [chartMax, Math.round(chartMax * 0.75), Math.round(chartMax * 0.5), Math.round(chartMax * 0.25), 0];
 
   return (
     <div className="space-y-8 animate-fadeIn pb-10">
@@ -112,29 +107,82 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
             </div>
           </div>
 
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={analytics?.salesData || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                <XAxis
-                  dataKey="name"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#888', fontSize: 10, fontWeight: 700 }}
-                  dy={10}
-                />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#888', fontSize: 10 }} />
-                <Tooltip
-                  cursor={{ fill: '#f8f8f8' }}
-                  contentStyle={{ borderRadius: '15px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', fontSize: '12px' }}
-                />
-                <Bar dataKey="sales" radius={[8, 8, 0, 0]} barSize={45}>
-                  {(analytics?.salesData || []).map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+          <div className="h-[300px] w-full flex flex-col justify-between">
+            {salesData.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center text-sm text-stone-400 font-semibold">
+                {isEn ? 'No sales data recorded yet.' : 'Aucune donnée de vente disponible.'}
+              </div>
+            ) : (
+              <>
+                <div className="relative flex-1 flex pl-9 pr-2 pt-4">
+                  {/* Horizontal Gridlines & Y-Axis Labels */}
+                  <div className="absolute inset-0 pl-9 pr-2 pt-4 flex flex-col justify-between pointer-events-none">
+                    {yTicks.map((tick, tIdx) => (
+                      <div key={tIdx} className="relative w-full border-b border-dashed border-stone-200/80">
+                        <span className="absolute -left-9 -top-2 w-7 text-right text-[10px] font-semibold text-stone-400 tabular-nums">
+                          {tick}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Bars */}
+                  <div className="relative z-10 flex-1 grid gap-3 sm:gap-5 items-end" style={{ gridTemplateColumns: `repeat(${salesData.length}, minmax(0, 1fr))` }}>
+                    {salesData.map((entry, index) => {
+                      const val = Number(entry.sales) || 0;
+                      const heightPct = chartMax > 0 ? Math.max((val / chartMax) * 100, val > 0 ? 4 : 0) : 0;
+                      const barColor = COLORS[index % COLORS.length];
+                      const isHovered = hoveredBarIdx === index;
+
+                      return (
+                        <div
+                          key={`${entry.name}-${index}`}
+                          className="relative h-full flex flex-col items-center justify-end group"
+                          onMouseEnter={() => setHoveredBarIdx(index)}
+                          onMouseLeave={() => setHoveredBarIdx(null)}
+                        >
+                          {isHovered && (
+                            <div className="absolute -top-2 z-20 -translate-y-full bg-white text-stone-800 px-3 py-2 rounded-2xl shadow-lg border border-stone-100 text-xs whitespace-nowrap pointer-events-none">
+                              <div className="font-bold text-stone-900">{entry.name}</div>
+                              <div className="text-[11px] font-semibold text-stone-500">
+                                {isEn ? 'Sales' : 'Ventes'}: <span className="text-[#1C3022] font-black">{val}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="w-full h-full flex items-end justify-center px-1 rounded-t-xl transition-colors group-hover:bg-stone-50/80">
+                            <div
+                              className="w-full max-w-[46px] rounded-t-lg transition-all duration-300 shadow-xs group-hover:opacity-90"
+                              style={{
+                                height: `${heightPct}%`,
+                                backgroundColor: barColor,
+                              }}
+                              aria-label={`${entry.name}: ${val}`}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* X-Axis Labels */}
+                <div
+                  className="grid gap-3 sm:gap-5 pl-9 pr-2 pt-3"
+                  style={{ gridTemplateColumns: `repeat(${salesData.length}, minmax(0, 1fr))` }}
+                >
+                  {salesData.map((entry, index) => (
+                    <div
+                      key={`label-${index}`}
+                      className="text-center text-[10px] font-bold text-stone-500 truncate px-0.5"
+                      title={entry.name}
+                    >
+                      {entry.name}
+                    </div>
                   ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

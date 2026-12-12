@@ -104,9 +104,12 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
                     <Clock className="w-3 h-3" />
                     {quote.status}
                   </div>
-                  <button className="text-xs font-bold text-[#1C3022] hover:underline cursor-pointer">
+                  <a
+                    href={`mailto:${(quote.email || '').replace(/[\r\n]/g, '')}?subject=${encodeURIComponent(`Re: Devis B2B ${quote.reference_number} - ${quote.company_name}`)}`}
+                    className="text-xs font-bold text-[#1C3022] hover:underline cursor-pointer"
+                  >
                     {isEn ? 'Reply to quote' : 'Répondre au devis'}
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "node scripts/build-app.mjs",
+    "build": "GOGC=40 GOMEMLIMIT=128MiB node --max-old-space-size=128 scripts/build-css.mjs && GOGC=40 GOMEMLIMIT=128MiB esbuild src/main.tsx --bundle --splitting --format=esm --minify --jsx=automatic --target=es2020,chrome90,safari14 --define:process.env.NODE_ENV='\"production\"' --public-path=/ --loader:.css=empty --loader:.jpg=file --loader:.jpeg=file --loader:.png=file --loader:.webp=file --loader:.svg=file --loader:.ico=file --asset-names=assets/[name]-[hash] --entry-names=assets/[name]-[hash] --chunk-names=assets/[name]-[hash] --metafile=dist/.esbuild-meta.json --outdir=dist && node scripts/finalize-dist.mjs && node scripts/prerender-seo.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
@@ -29,7 +29,6 @@
     "pg": "^8.23.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "recharts": "^3.10.1",
     "tailwindcss": "^4.1.14",
     "vite": "^6.2.3"
   },

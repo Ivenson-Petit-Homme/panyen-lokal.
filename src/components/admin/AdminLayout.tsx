@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Package,
@@ -11,7 +11,7 @@ import {
   ChevronLeft,
   Menu
 } from 'lucide-react';
-import { PageRoute } from '../../types';
+import { PageRoute, UserAccount } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface AdminLayoutProps {
@@ -19,16 +19,37 @@ interface AdminLayoutProps {
   setCurrentRoute: (route: PageRoute) => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  currentUser?: UserAccount | null;
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   children,
   setCurrentRoute,
   activeTab,
-  setActiveTab
+  setActiveTab,
+  currentUser
 }) => {
   const { language } = useLanguage();
   const isEn = language === 'en';
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [newQuotes, setNewQuotes] = useState(0);
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    let active = true;
+    fetch('/api/admin/stats', { headers: { 'x-user-id': currentUser.id } })
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.success && data.stats) {
+          setUnreadMessages(Number(data.stats.unreadMessages) || 0);
+          setNewQuotes(Number(data.stats.newQuotes) || 0);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.id, activeTab]);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -38,12 +59,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   });
 
   const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'orders', label: isEn ? 'Orders' : 'Commandes', icon: ShoppingBag },
-    { id: 'products', label: isEn ? 'Products' : 'Produits', icon: Package },
-    { id: 'quotes', label: isEn ? 'B2B Quotes' : 'Devis B2B', icon: MessageSquare },
-    { id: 'messages', label: 'Messages', icon: Mail },
-    { id: 'users', label: isEn ? 'Users' : 'Utilisateurs', icon: Users },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 0 },
+    { id: 'orders', label: isEn ? 'Orders' : 'Commandes', icon: ShoppingBag, badge: 0 },
+    { id: 'products', label: isEn ? 'Products' : 'Produits', icon: Package, badge: 0 },
+    { id: 'quotes', label: isEn ? 'B2B Quotes' : 'Devis B2B', icon: MessageSquare, badge: newQuotes },
+    { id: 'messages', label: 'Messages', icon: Mail, badge: unreadMessages },
+    { id: 'users', label: isEn ? 'Users' : 'Utilisateurs', icon: Users, badge: 0 },
   ];
 
   return (
@@ -73,14 +94,25 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#E59500] text-[#1C3022] font-bold shadow-lg'
                     : 'text-white hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Icon className="w-5 h-5 shrink-0" />
-                {isSidebarOpen && <span>{item.label}</span>}
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="w-5 h-5 shrink-0" />
+                  {isSidebarOpen && <span className="truncate">{item.label}</span>}
+                </span>
+                {item.badge > 0 && (
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-black rounded-full ${
+                      isActive ? 'bg-[#1C3022] text-white' : 'bg-[#E59500] text-[#1C3022]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </button>
             );
           })}

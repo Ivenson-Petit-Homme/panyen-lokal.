@@ -719,7 +719,7 @@ function executeLocalQuery<T>(sql: string, params: any[]): T {
     return { affectedRows: 1, insertId: quote.id } as unknown as T;
   }
 
-  if (upper.includes('FROM B2B_QUOTES')) {
+  if (!upper.includes('COUNT(*)') && upper.includes('FROM B2B_QUOTES')) {
     return [...db.b2b_quotes].sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()) as unknown as T;
   }
 
@@ -746,7 +746,7 @@ function executeLocalQuery<T>(sql: string, params: any[]): T {
     return { affectedRows: 1, insertId: msgRecord.id } as unknown as T;
   }
 
-  if (upper.includes('FROM CONTACT_MESSAGES')) {
+  if (!upper.includes('COUNT(*)') && upper.includes('FROM CONTACT_MESSAGES')) {
     const list = Array.isArray(db.contact_messages) ? db.contact_messages : [];
     return [...list].sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()) as unknown as T;
   }
@@ -823,6 +823,18 @@ function executeLocalQuery<T>(sql: string, params: any[]): T {
 
   if (upper.includes('SELECT COUNT(*) AS COUNT FROM USERS')) {
     return [{ count: db.users.length }] as unknown as T;
+  }
+
+  if (upper.includes('SELECT COUNT(*) AS COUNT FROM CONTACT_MESSAGES WHERE STATUS = ?')) {
+    const status = params[0];
+    const list = Array.isArray(db.contact_messages) ? db.contact_messages : [];
+    return [{ count: list.filter(m => m.status === status).length }] as unknown as T;
+  }
+
+  if (upper.includes('SELECT COUNT(*) AS COUNT FROM B2B_QUOTES WHERE STATUS = ?')) {
+    const status = params[0];
+    const list = Array.isArray(db.b2b_quotes) ? db.b2b_quotes : [];
+    return [{ count: list.filter(q => q.status === status).length }] as unknown as T;
   }
 
   // Fallback générique

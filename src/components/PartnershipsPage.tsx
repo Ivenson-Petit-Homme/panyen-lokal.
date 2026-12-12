@@ -30,11 +30,60 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
     message: ''
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [referenceNumber, setReferenceNumber] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    confetti({ particleCount: 70, spread: 60 });
-    setSubmitted(true);
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    setErrorMessage('');
+
+    try {
+      const subjectPrefix = isEn ? 'Partnership Inquiry' : 'Demande de partenariat';
+      const orgLabel = isEn ? 'Organization / Cooperative' : 'Organisation / Coopérative';
+      const phoneLabel = isEn ? 'Phone' : 'Téléphone';
+      const fullMessage = `${orgLabel}: ${formData.organization}${
+        formData.phone ? `\n${phoneLabel}: ${formData.phone}` : ''
+      }\n\n${formData.message}`;
+
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: `[${subjectPrefix}] ${formData.organization}`,
+          message: fullMessage,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorMessage(
+          data?.message ||
+            (isEn
+              ? 'Unable to send your partnership inquiry right now. Please try again.'
+              : 'Impossible d\'envoyer votre demande pour le moment. Veuillez réessayer.')
+        );
+        return;
+      }
+
+      setReferenceNumber(data.reference || '');
+      setFormData({ name: '', organization: '', email: '', phone: '', message: '' });
+      confetti({ particleCount: 70, spread: 60 });
+      setSubmitted(true);
+    } catch {
+      setErrorMessage(
+        isEn
+          ? 'Network error while sending your message. Please try again.'
+          : 'Erreur réseau lors de l\'envoi de votre message. Veuillez réessayer.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -177,18 +226,30 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                 <p className="text-xs text-stone-600 max-w-md mx-auto">
                   {t('partners.success_desc')}
                 </p>
+                {referenceNumber && (
+                  <p className="text-[11px] font-bold text-[#2A4833]">
+                    {isEn ? 'Reference:' : 'Référence :'} {referenceNumber}
+                  </p>
+                )}
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {errorMessage && (
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                    {errorMessage}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-bold text-stone-700 block mb-1">{t('partners.field_name')}</label>
                     <input
                       type="text"
                       required
+                      disabled={isSubmitting}
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                       placeholder={t('partners.field_name_placeholder')}
                     />
                   </div>
@@ -197,9 +258,10 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                     <input
                       type="text"
                       required
+                      disabled={isSubmitting}
                       value={formData.organization}
                       onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                       placeholder={t('partners.field_org_placeholder')}
                     />
                   </div>
@@ -208,9 +270,10 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                     <input
                       type="email"
                       required
+                      disabled={isSubmitting}
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                       placeholder={isEn ? "email@organization.com" : "email@organisation.com"}
                     />
                   </div>
@@ -218,9 +281,10 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                     <label className="text-xs font-bold text-stone-700 block mb-1">{t('auth.phone')}</label>
                     <input
                       type="tel"
+                      disabled={isSubmitting}
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                      className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                       placeholder="+509 / +1 / +33..."
                     />
                   </div>
@@ -231,21 +295,23 @@ export const PartnershipsPage: React.FC<PartnershipsPageProps> = ({ setCurrentRo
                   <textarea
                     rows={4}
                     required
+                    disabled={isSubmitting}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder={t('partners.field_message_placeholder')}
-                    className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none"
+                    className="w-full p-3 rounded-xl border border-stone-200 text-xs focus:ring-2 focus:ring-[#76BD43] focus:outline-none disabled:opacity-60"
                   ></textarea>
                 </div>
 
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                  whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
                   type="submit"
-                  className="px-8 py-3.5 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs shadow-md border border-[#5B9B6E] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-8 py-3.5 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] disabled:opacity-60 text-white font-bold text-xs shadow-md border border-[#5B9B6E] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-4 h-4 text-white" />
-                  <span>{t('partners.submit_btn')}</span>
+                  <span>{isSubmitting ? (isEn ? 'Sending...' : 'Envoi en cours...') : t('partners.submit_btn')}</span>
                 </motion.button>
               </form>
             )}
