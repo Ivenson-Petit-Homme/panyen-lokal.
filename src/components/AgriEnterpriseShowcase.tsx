@@ -282,8 +282,8 @@ export const AgriEnterpriseShowcase: React.FC<AgriEnterpriseShowcaseProps> = ({
       title: 'PANYEN LOKAL INC (Florida)',
       region: '7400 W Oakland Park Blvd, Unit 1125, Lauderhill, FL 33319',
       desc: isEn
-        ? 'Official US presence serving the Haitian diaspora, North American retail buyers, and B2B wholesale inquiries. Tel: 781-469-8708.'
-        : 'Point officiel aux États-Unis pour servir la diaspora haïtienne, les distributeurs et les commandes B2B. Tél : 781-469-8708.'
+        ? 'Official US presence serving the Haitian diaspora, North American retail buyers, and B2B wholesale inquiries. Tel / WhatsApp: 754-654-5481.'
+        : 'Point officiel aux États-Unis pour servir la diaspora haïtienne, les distributeurs et les commandes B2B. Tél / WhatsApp : 754-654-5481.'
     }
   ];
 

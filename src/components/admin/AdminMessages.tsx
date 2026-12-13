@@ -85,9 +85,10 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ currentUser }) => 
     <div className="space-y-4 animate-fadeIn">
       {messages.map((msg) => {
         const safeMail = (msg.email || '').replace(/[\r\n]/g, '');
-        const mailtoHref = `mailto:${safeMail}?subject=${encodeURIComponent(`Re: ${msg.subject}`)}&body=${encodeURIComponent(
-          `\n\n---\n${msg.name} (${msg.reference_number}):\n${msg.message}`
-        )}`;
+        const replySubject = `Re: ${msg.subject}`;
+        const replyBody = `Bonjour ${msg.name},\n\n\n\n---\n${msg.name} (${msg.reference_number}):\n${msg.message}`;
+        const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(safeMail)}&su=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(replyBody)}`;
+        const mailtoHref = `mailto:${safeMail}?subject=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(`\n\n${replyBody}`)}`;
 
         return (
           <div
@@ -113,7 +114,9 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ currentUser }) => 
                       <strong>{msg.name}</strong>
                     </span>
                     <a
-                      href={`mailto:${safeMail}`}
+                      href={gmailHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-[#1C3022] hover:underline font-medium"
                     >
                       <Mail className="w-3.5 h-3.5" />
@@ -146,18 +149,33 @@ export const AdminMessages: React.FC<AdminMessagesProps> = ({ currentUser }) => 
                   </select>
                 </div>
 
-                <a
-                  href={mailtoHref}
-                  onClick={() => {
-                    if (msg.status === 'nouveau') {
-                      handleStatusChange(msg.id, 'repondu');
-                    }
-                  }}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
-                >
-                  <Reply className="w-3.5 h-3.5" />
-                  <span>{isEn ? 'Reply by Email' : 'Répondre par e-mail'}</span>
-                </a>
+                <div className="space-y-2">
+                  <a
+                    href={gmailHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      if (msg.status === 'nouveau') {
+                        handleStatusChange(msg.id, 'repondu');
+                      }
+                    }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#2A4833] hover:bg-[#1C3022] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  >
+                    <Reply className="w-3.5 h-3.5" />
+                    <span>{isEn ? 'Reply via Gmail' : 'Répondre par Gmail'}</span>
+                  </a>
+                  <a
+                    href={mailtoHref}
+                    onClick={() => {
+                      if (msg.status === 'nouveau') {
+                        handleStatusChange(msg.id, 'repondu');
+                      }
+                    }}
+                    className="w-full py-1.5 px-3 rounded-lg text-[11px] font-semibold text-stone-600 hover:text-[#1C3022] flex items-center justify-center gap-1 hover:underline"
+                  >
+                    <span>{isEn ? 'Or open Mail app' : 'Ou ouvrir app e-mail'}</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>

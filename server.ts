@@ -399,6 +399,35 @@ app.post('/api/b2b-quote', async (req, res) => {
       ]
     );
 
+    try {
+      const b2bSubject = `[Devis B2B] ${quoteData.companyName || quoteData.contactPerson || referenceNumber}`;
+      const b2bSummary = [
+        `Entreprise: ${quoteData.companyName || '-'}`,
+        `Responsable: ${quoteData.contactPerson || '-'}`,
+        `Téléphone: ${quoteData.phone || '-'}`,
+        `Destination: ${quoteData.country || '-'}`,
+        `Secteur: ${quoteData.industry || '-'}`,
+        `Incoterm: ${quoteData.incoterm || '-'}`,
+        quoteData.customRequirements ? `\nMessage / Exigences:\n${quoteData.customRequirements}` : ''
+      ].filter(Boolean).join('\n');
+
+      await query(
+        `INSERT INTO contact_messages (reference_number, name, email, subject, message, email_sent, email_provider)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          referenceNumber,
+          String(quoteData.contactPerson || quoteData.companyName || 'Client B2B').trim(),
+          String(quoteData.email || '').trim().toLowerCase(),
+          b2bSubject,
+          b2bSummary,
+          0,
+          'admin'
+        ]
+      );
+    } catch (syncErr) {
+      console.error('B2B quote message sync warning:', syncErr);
+    }
+
     res.json({
       success: true,
       reference: referenceNumber,

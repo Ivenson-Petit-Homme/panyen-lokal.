@@ -105,10 +105,12 @@ export const AdminQuotes: React.FC<AdminQuotesProps> = ({ currentUser }) => {
                     {quote.status}
                   </div>
                   <a
-                    href={`mailto:${(quote.email || '').replace(/[\r\n]/g, '')}?subject=${encodeURIComponent(`Re: Devis B2B ${quote.reference_number} - ${quote.company_name}`)}`}
+                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent((quote.email || '').replace(/[\r\n]/g, ''))}&su=${encodeURIComponent(`Re: Devis B2B ${quote.reference_number} - ${quote.company_name}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-xs font-bold text-[#1C3022] hover:underline cursor-pointer"
                   >
-                    {isEn ? 'Reply to quote' : 'Répondre au devis'}
+                    {isEn ? 'Reply via Gmail' : 'Répondre via Gmail'}
                   </a>
                 </div>
               </div>

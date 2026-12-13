@@ -100,9 +100,20 @@ export const Footer: React.FC<FooterProps> = ({ setCurrentRoute }) => {
                   <MapPin className="w-4 h-4 text-[#76BD43] shrink-0 mt-0.5" />
                   <span className="leading-snug">7400 W Oakland Park Blvd, Unit 1125, Lauderhill, Florida 33319</span>
                 </div>
-                <div className="flex items-center gap-2 text-stone-200 text-xs sm:text-sm">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-stone-200 text-xs sm:text-sm">
                   <Phone className="w-4 h-4 text-[#76BD43] shrink-0" />
-                  <a href="tel:7814698708" className="hover:text-white font-semibold text-white">{isEn ? 'Tel: 781-469-8708' : 'Tél : 781-469-8708'}</a>
+                  <a href="tel:+17546545481" className="hover:text-white font-semibold text-white">
+                    {isEn ? 'Tel: 754-654-5481' : 'Tél : 754-654-5481'}
+                  </a>
+                  <span className="text-stone-500">·</span>
+                  <a
+                    href="https://wa.me/17546545481"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#76BD43] hover:underline font-semibold text-xs"
+                  >
+                    WhatsApp
+                  </a>
                 </div>
               </div>
 

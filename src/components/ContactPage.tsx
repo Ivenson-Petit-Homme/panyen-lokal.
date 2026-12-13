@@ -166,9 +166,23 @@ export const ContactPage: React.FC = () => {
                       <MapPin className="w-4 h-4 text-[#3D684A] shrink-0 mt-0.5" />
                       <span>{COMPANY_INFO.addressUSA}</span>
                     </div>
-                    <div className="flex items-center gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <Phone className="w-4 h-4 text-[#3D684A] shrink-0" />
-                      <span>{isEn ? 'Tel:' : 'Tél :'} <a href="tel:7814698708" className="hover:underline font-bold text-[#1C3022]">781-469-8708</a></span>
+                      <span>
+                        {isEn ? 'Tel:' : 'Tél :'}{' '}
+                        <a href="tel:+17546545481" className="hover:underline font-bold text-[#1C3022]">
+                          754-654-5481
+                        </a>
+                      </span>
+                      <span className="text-stone-400">·</span>
+                      <a
+                        href={`https://wa.me/${COMPANY_INFO.whatsappUSA.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-bold text-[#25D366] hover:underline"
+                      >
+                        WhatsApp
+                      </a>
                     </div>
                   </div>
 
@@ -189,7 +203,7 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-stone-100">
+                <div className="pt-3 border-t border-stone-100 space-y-2">
                   <motion.a
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
@@ -199,7 +213,18 @@ export const ContactPage: React.FC = () => {
                     className="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    <span>{t('contact.whatsapp_btn')}</span>
+                    <span>{t('contact.whatsapp_btn')} (🇭🇹 +509 3834-6371)</span>
+                  </motion.a>
+                  <motion.a
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    href={`https://wa.me/${COMPANY_INFO.whatsappUSA.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#1C3022] hover:bg-[#2A4833] text-white font-bold text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 text-[#25D366]" />
+                    <span>{isEn ? 'WhatsApp USA (🇺🇸 754-654-5481)' : 'WhatsApp USA (🇺🇸 754-654-5481)'}</span>
                   </motion.a>
                 </div>
               </div>

@@ -514,7 +514,7 @@ export default function App() {
             setActiveTab={setActiveAdminTab}
             currentUser={currentUser}
           >
-            {activeAdminTab === 'dashboard' && <AdminDashboard currentUser={currentUser} />}
+            {activeAdminTab === 'dashboard' && <AdminDashboard currentUser={currentUser} onNavigateTab={setActiveAdminTab} />}
             {activeAdminTab === 'orders' && <AdminOrders currentUser={currentUser} />}
             {activeAdminTab === 'products' && <AdminProducts currentUser={currentUser} />}
             {activeAdminTab === 'quotes' && <AdminQuotes currentUser={currentUser} />}

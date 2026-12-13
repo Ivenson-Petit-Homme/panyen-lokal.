@@ -384,7 +384,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       7400 W Oakland Park Blvd, Unit 1125, Lauderhill, Florida 33319
                     </p>
                     <p className="text-[11px] text-[#3D684A] font-bold">
-                      {isEn ? 'Tel:' : 'Tél :'} 781-469-8708
+                      {isEn ? 'Tel / WhatsApp:' : 'Tél / WhatsApp :'} 754-654-5481
                     </p>
                     <p className="text-[10px] text-stone-500">
                       {isEn ? 'USA & Diaspora Distribution' : 'Distribution USA & Diaspora'}
@@ -396,7 +396,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {/* Action Buttons: WhatsApp Reservation & Store Locations */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <a
-                  href={`https://wa.me/50938346371?text=${encodeURIComponent(
+                  href={`https://wa.me/${selectedRegion === 'usa' ? '17546545481' : '50938346371'}?text=${encodeURIComponent(
                     isEn
                       ? `Hello Panyen Lokal, I would like to reserve or order "${product.title}" (${getFormatLabel(selectedFormat, true)}). Please let me know availability for pickup or delivery.`
                       : `Bonjour Panyen Lokal, je souhaite réserver ou commander le produit "${product.title}" (${selectedFormat}). Merci de m'indiquer la disponibilité pour retrait ou livraison.`
